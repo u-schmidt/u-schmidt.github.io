@@ -3,8 +3,12 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import me from '../assets/me.png';
 import { SITE } from '../data/site';
+
+// TODO(Udo): this text is a draft, put together only from your old About page
+// and your GitHub profile README. Rewrite it in your own words; the dashed
+// draft note below shows in `npm run dev` only.
 ---
-<Base title="About" description="About Udo Schmidt: software engineer from Berlin, now in Hamburg. .NET, WPF and MAUI at work; Rust, TypeScript and Python in projects.">
+<Base title="About" description="About Udo Schmidt: software engineer from Berlin, now in Hamburg. Curious how things work, building a document database, memory for AI agents and UI tests in plain sentences.">
   <section class="block first">
     <div class="wrap about">
       <div>
@@ -13,17 +17,25 @@ import { SITE } from '../data/site';
           <div>Udo Schmidt<small>Hamburg, Germany</small></div>
         </div>
         <h1>About</h1>
-        <p class="sub">Originally from Berlin, now in Hamburg.</p>
-        <p>I've built software for many companies, in roles from developer to senior consultant. Over the last years my focus was .NET, WPF and mobile apps with .NET MAUI.</p>
-        <p>Along the way I worked in technical documentation, route planning, electronic flight bags for aviation, governance and risk, and measurement technology. What I like most is understanding a domain well enough to turn it into a model, an architecture and finally into code.</p>
-        <p>Outside of work I take photos, read sci-fi and watch a lot of sci-fi and mystery series, the trashy ones included. My full background is on <a href={SITE.linkedin}>LinkedIn</a>.</p>
+        <p class="sub">Originally from Berlin, I moved north a few years ago.</p>
+        {import.meta.env.DEV && <p class="draft">Draft, assembled from your old About page and your GitHub profile. Please put it in your own words.</p>}
+
+        <p>I've always wanted to know how things work: what is behind something, how it is structured, and why it is the way it is and not another. That is what got me into software, and it's still what keeps me at it.</p>
+        <p>Some ideas stuck with me along the way. Document databases blew my mind when I first learned that not everything has to be relational and schema-bound; these days I'm writing one. AI agents fascinate me: their harnesses and memory, and how to make them useful beyond a chat window. And I believe software should be enjoyable to use.</p>
+        <p>Other things I keep coming back to: running AI models on my own hardware, micro-controller programming, and aviation.</p>
+        <p>Away from the keyboard I take photos and edit them, read sci-fi, and watch a lot of sci-fi and mystery series, the trashy ones included. I like cycling, travelling, and elephants.</p>
+
+        <h2 style="font-size:20px;margin:32px 0 10px">Work</h2>
+        <p>I've built software for many companies, in roles from developer to senior consultant. Over the last years my focus was .NET, WPF and mobile apps with .NET MAUI. Along the way I worked in technical documentation, route planning, electronic flight bags for aviation, governance and risk, and measurement technology.</p>
+        <p>What I like most is understanding a domain well enough to turn it into a model, an architecture and finally into code. My full background is on <a href={SITE.linkedin}>LinkedIn</a>.</p>
+        <p>Working on something similar, or want to say hello? Write to me on <a href={SITE.linkedin}>LinkedIn</a> or by <a href="mailto:udo-schmidt@gmx.net">email</a>.</p>
       </div>
       <div class="ev">
         <h3>Where to see it</h3>
         <div>Rust, storage engines<a href="/projects/trunkdb/">trunkdb</a></div>
-        <div>Desktop UI, TypeScript<a href="https://github.com/u-schmidt/trunkdb-admin">TrunkDB Admin</a></div>
+        <div>Desktop UI, TypeScript<a href="/projects/trunkdb-admin/">TrunkDB Admin</a></div>
         <div>Test automation<a href="/projects/groundwork-th/">GroundworkTH</a></div>
-        <div>AI agents, Python<a href="https://github.com/u-schmidt/eidolon">eidolon</a></div>
+        <div>AI agents, Python<a href="/projects/eidolon/">eidolon</a></div>
         <div>.NET, WPF, MAUI<a href={SITE.linkedin}>LinkedIn</a></div>
       </div>
     </div>
