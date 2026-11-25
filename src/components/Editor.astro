@@ -1,0 +1,99 @@
+---
+// The editor window in the hero: three tabs with real code from the projects.
+// All panes are rendered here; the script only switches which one is visible.
+// The code area has a fixed height so the box does not jump on a tab switch.
+const L = (s: string) =>
+  s
+    .split('\n')
+    .map((x) => `<span class="l">${x || ' '}</span>`)
+    .join('');
+
+const panes = [
+  {
+    key: 'db',
+    tab: 'main.rs',
+    crumb: 'trunkdb › examples › main.rs',
+    cap: 'trunkdb: open a file, get collections of typed documents.',
+    code: L(`<span class="k">use</span> trunkdb::{<span class="t">Database</span>, query::<span class="t">Filter</span>};
+
+<span class="k">let</span> <span class="v">db</span> = <span class="t">Database</span>::<span class="f">open</span>(<span class="s">"app.trunkdb"</span>)?;
+<span class="k">let</span> <span class="v">users</span> = db.<span class="f">collection</span>::&lt;<span class="t">User</span>&gt;(<span class="s">"users"</span>);
+users.<span class="f">ensure_index</span>([<span class="s">"team"</span>, <span class="s">"age"</span>])?;
+
+<span class="k">let</span> <span class="v">youngest</span> = users.<span class="f">find</span>(
+    <span class="t">Filter</span>::<span class="f">new</span>().<span class="f">eq</span>(<span class="s">"team"</span>, <span class="s">"core"</span>)
+        .<span class="f">sort_asc</span>(<span class="s">"age"</span>).<span class="f">limit</span>(<span class="n">5</span>))?;
+
+<span class="c">// the same query as text</span>
+<span class="k">let</span> <span class="v">same</span>: <span class="t">Filter</span> =
+    <span class="s">r#"team = "core" order by age limit 5"#</span>.<span class="f">parse</span>()?;`),
+  },
+  {
+    key: 'gw',
+    tab: 'filter-by-city.json',
+    crumb: 'groundwork-th › tests › filter-by-city.json',
+    cap: 'GroundworkTH: a UI test as sentences, run by a model against the real app.',
+    code: L(`{
+  <span class="v">"name"</span>: <span class="s">"filter-by-city"</span>,
+  <span class="v">"steps"</span>: [
+    <span class="s">"@open-people"</span>,
+    <span class="s">"Add a filter condition."</span>,
+    <span class="s">"Type address.city into the field path of condition 1."</span>,
+    <span class="s">"Type Berlin into the value of condition 1."</span>,
+    <span class="s">"Run the filter."</span>,
+    <span class="s">"Assert that 46 documents are listed."</span>
+  ]
+}`),
+  },
+  {
+    key: 'cli',
+    tab: 'terminal',
+    crumb: 'zsh › ~/data',
+    cap: 'The trunkdb command line: inspect, query and explain a database file.',
+    code: L(`<span class="c">$</span> trunkdb info app.trunkdb
+<span class="c">$</span> trunkdb find app.trunkdb users <span class="s">'age >= 30 order by name limit 10'</span>
+<span class="c">$</span> trunkdb find app.trunkdb users <span class="s">'age >= 30'</span> --explain
+<span class="c">$</span> trunkdb fields app.trunkdb users
+<span class="c">$</span> trunkdb check app.trunkdb
+<span class="c">$</span> trunkdb compact app.trunkdb`),
+  },
+];
+---
+<div class="editor" data-editor>
+  <div class="tabs" role="tablist" aria-label="Code examples">
+    {panes.map((p, i) => (
+      <button role="tab" id={`tab-${p.key}`} aria-controls={`pane-${p.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-k={p.key}>{p.tab}</button>
+    ))}
+  </div>
+  {panes.map((p, i) => (
+    <div role="tabpanel" id={`pane-${p.key}`} aria-labelledby={`tab-${p.key}`} hidden={i !== 0}>
+      <div class="crumb mono">{p.crumb}</div>
+      <pre class="lines" tabindex="0"><Fragment set:html={p.code} /></pre>
+      <div class="cap">{p.cap}</div>
+    </div>
+  ))}
+</div>
+
+<script>
+  for (const editor of document.querySelectorAll<HTMLElement>('[data-editor]')) {
+    const tabs = [...editor.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const show = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const next = tabs[(i + d + tabs.length) % tabs.length];
+        show(next);
+        next.focus();
+      });
+    });
+  }
+</script>

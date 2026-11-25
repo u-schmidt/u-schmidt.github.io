@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import me from '../assets/me.png';
+import { SITE } from '../data/site';
+---
+<Base title="About" description="About Udo Schmidt: software engineer from Berlin, now in Hamburg. .NET, WPF and MAUI at work; Rust, TypeScript and Python in projects.">
+  <section class="block first">
+    <div class="wrap about">
+      <div>
+        <div class="me">
+          <Image class="avatar" src={me} alt="" width={112} height={112} />
+          <div>Udo Schmidt<small>Hamburg, Germany</small></div>
+        </div>
+        <h1>About</h1>
+        <p class="sub">Originally from Berlin, now in Hamburg.</p>
+        <p>I've built software for many companies, in roles from developer to senior consultant. Over the last years my focus was .NET, WPF and mobile apps with .NET MAUI.</p>
+        <p>Along the way I worked in technical documentation, route planning, electronic flight bags for aviation, governance and risk, and measurement technology. What I like most is understanding a domain well enough to turn it into a model, an architecture and finally into code.</p>
+        <p>Outside of work I take photos, read sci-fi and watch a lot of sci-fi and mystery series, the trashy ones included. My full background is on <a href={SITE.linkedin}>LinkedIn</a>.</p>
+      </div>
+      <div class="ev">
+        <h3>Where to see it</h3>
+        <div>Rust, storage engines<a href="/projects/trunkdb/">trunkdb</a></div>
+        <div>Desktop UI, TypeScript<a href="https://github.com/u-schmidt/trunkdb-admin">TrunkDB Admin</a></div>
+        <div>Test automation<a href="/projects/groundwork-th/">GroundworkTH</a></div>
+        <div>AI agents, Python<a href="https://github.com/u-schmidt/eidolon">eidolon</a></div>
+        <div>.NET, WPF, MAUI<a href={SITE.linkedin}>LinkedIn</a></div>
+      </div>
+    </div>
+  </section>
+</Base>

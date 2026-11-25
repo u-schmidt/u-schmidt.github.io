@@ -1,0 +1,70 @@
+---
+import { Code } from 'astro:components';
+import Project from '../../layouts/Project.astro';
+
+const themes = { light: 'light-plus', dark: 'dark-plus' } as const;
+const repo = 'https://github.com/u-schmidt/trunkdb';
+
+const example = `use serde::{Deserialize, Serialize};
+use trunkdb::{Database, DocId, query::Filter};
+
+#[derive(Serialize, Deserialize)]
+struct User {
+    #[serde(rename = "_id")]
+    id: Option<DocId>,
+    name: String,
+    team: String,
+    age: i64,
+}
+
+let db = Database::open("app.trunkdb")?;
+let users = db.collection::<User>("users");
+users.ensure_index(["team", "age"])?;
+
+let id = users.insert(User { id: None, name: "Ada".into(), team: "core".into(), age: 36 })?;
+let youngest = users.find(Filter::new().eq("team", "core").sort_asc("age").limit(5))?;
+let same: Filter = r#"team = "core" order by age limit 5"#.parse()?;`;
+
+const cli = `trunkdb info app.trunkdb
+trunkdb find app.trunkdb users 'age >= 30 order by name limit 10'
+trunkdb find app.trunkdb users 'age >= 30' --explain
+trunkdb check app.trunkdb
+trunkdb compact app.trunkdb`;
+---
+<Project
+  name="trunkdb"
+  facts={[
+    ['status', 'version 0.43, in active development; API and file format may still change'],
+    ['language', 'Rust, with bindings for Python, C and C#'],
+    ['license', 'MIT'],
+  ]}
+  links={[
+    { label: 'Source on GitHub', href: repo },
+    { label: 'Guide', href: `${repo}/blob/main/GUIDE.md` },
+    { label: 'Design', href: `${repo}/blob/main/DESIGN.md` },
+    { label: 'Spec', href: `${repo}/blob/main/spec/README.md` },
+  ]}
+>
+  <h2>The problem</h2>
+  <p>In .NET there is <a href="https://www.litedb.org/">LiteDB</a>: one file, no server, you hand it an object and get it back later. Rust had nothing quite like it. SQLite is everywhere, but its data is rows, and documents in it mean a schema, a mapping and joins.</p>
+  <p>trunkdb is an embedded, single-file, schema-less document database. Open a file, get collections of documents: no server, no tables, no joins, no schema migrations. Any type serde can handle is a document. It is also my way to learn how a database is built, from the page layer up.</p>
+
+  <h2>What it looks like</h2>
+  <Code code={example} lang="rust" themes={themes} defaultColor={false} />
+  <p>The same file from the command line, to look into it, query it and see how a query ran:</p>
+  <Code code={cli} lang="sh" themes={themes} defaultColor={false} />
+
+  <h2>Key decisions</h2>
+  <ul>
+    <li><b>One file, one writer.</b> Readers run in parallel beside a single writer, with snapshots for reads that must agree. Several processes writing one file is out of scope on purpose.</li>
+    <li><b>Crash-safe by default.</b> Every commit goes through a write-ahead log; atomic batches span collections and check their preconditions at commit time.</li>
+    <li><b>Indexes that fit documents.</b> Unique, compound, sparse, and on nested paths and array elements; a hint in the query can name the one to read.</li>
+    <li><b>A planner you can follow.</b> Fixed rules instead of a cost model, and <code>explain</code> says which rule it took and what the other plans would have read.</li>
+    <li><b>Every step written down.</b> Each change is a numbered spec section with its reasons and its measurements, so a part I come back to months later explains itself.</li>
+    <li><b>Measured against others.</b> A benchmark runs the same workload against SQLite, redb and sled, with the same answers checked across all four.</li>
+  </ul>
+
+  <h2>Status</h2>
+  <p>trunkdb is at 0.43 and not on crates.io yet; it is used from git. 0.x versions may still change the API and the file format, and each release says what breaks and how to move up. Reads through an index are level with SQLite, redb and sled or ahead in the current benchmark; compaction is still behind.</p>
+  <p>Around it: a command line, bindings for Python, C and C#, an Agent Skill that teaches AI agents to inspect a file safely, and <a href="https://github.com/u-schmidt/trunkdb-admin">TrunkDB Admin</a>, a desktop app to look into a file without code.</p>
+</Project>

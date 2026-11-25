@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Editor from '../components/Editor.astro';
+import ProjectList from '../components/ProjectList.astro';
+import NoteRow from '../components/NoteRow.astro';
+import me from '../assets/me.png';
+import { getNotes } from '../lib/notes';
+import { SITE } from '../data/site';
+
+const latest = (await getNotes()).slice(0, 3);
+---
+<Base>
+  <div class="wrap hero">
+    <div>
+      <div class="me">
+        <Image class="avatar" src={me} alt="" width={112} height={112} loading="eager" />
+        <div>Udo Schmidt<small>Hamburg, Germany</small></div>
+      </div>
+      <h1>I build things from the ground up to understand how they work.</h1>
+      <p class="lead">In 1998 I borrowed a book about C from the library. After a week I decided it was insane and gave it back. Two years later I tried again, and I haven't stopped since.</p>
+      <p class="lead">Today I work on architecture, requirements and quality. Long at home in .NET and WPF, now also in Rust, TypeScript and Python.</p>
+      <div class="links">
+        <a class="btn pri" href="/projects/">What I'm building</a>
+        <a class="btn" href={SITE.github}>GitHub</a>
+        <a class="btn" href={SITE.linkedin}>LinkedIn</a>
+      </div>
+    </div>
+    <Editor />
+  </div>
+
+  <section class="block" id="projects" aria-labelledby="projects-h">
+    <div class="wrap">
+      <h2 id="projects-h">Projects</h2>
+      <p class="sub">Things I build in my spare time, mostly to find out how they work inside.</p>
+      <ProjectList />
+    </div>
+  </section>
+
+  <section class="block" id="notes" aria-labelledby="notes-h">
+    <div class="wrap">
+      <h2 id="notes-h">Notes</h2>
+      <p class="sub">What I learn while building, roughly once a month.</p>
+      <div class="posts">
+        {latest.map((note) => <NoteRow note={note} />)}
+      </div>
+      <a class="more mono" href="/notes/">All notes →</a>
+    </div>
+  </section>
+</Base>

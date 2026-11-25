@@ -1,0 +1,12 @@
+---
+import type { Note } from '../lib/notes';
+import { monthYear } from '../lib/notes';
+
+interface Props { note: Note }
+const { note } = Astro.props;
+---
+<a class="post" href={`/notes/${note.id}/`}>
+  <time datetime={note.data.date.toISOString().slice(0, 10)}>{monthYear(note.data.date)}</time>
+  <div><b>{note.data.title}</b><span>{note.data.description}</span></div>
+  {note.data.draft && <span class="plan">draft</span>}
+</a>

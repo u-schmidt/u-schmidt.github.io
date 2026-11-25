@@ -1,0 +1,59 @@
+---
+import { Code } from 'astro:components';
+import Project from '../../layouts/Project.astro';
+
+const themes = { light: 'light-plus', dark: 'dark-plus' } as const;
+const repo = 'https://github.com/u-schmidt/groundwork-th';
+
+const test = `{
+  "name": "filter-by-city",
+  "steps": [
+    "@open-people",
+    "Add a filter condition.",
+    "Type address.city into the field path of condition 1.",
+    "Type Berlin into the value of condition 1.",
+    "Run the filter.",
+    "Assert that 46 documents are listed."
+  ]
+}`;
+
+const run = `groundwork run                    # all tests, as one run
+groundwork run filter-by-city     # just this one
+groundwork run --suite smoke
+groundwork dashboard              # http://127.0.0.1:4500`;
+---
+<Project
+  name="GroundworkTH"
+  facts={[
+    ['status', 'in use for the UI tests of real Tauri apps on macOS'],
+    ['language', 'TypeScript on Node.js, WebdriverIO, a native macOS helper'],
+    ['license', 'MIT'],
+  ]}
+  links={[
+    { label: 'Source on GitHub', href: repo },
+    { label: 'Architecture', href: `${repo}/blob/main/ARCHITECTURE.md` },
+    { label: 'Example tests', href: 'https://github.com/u-schmidt/trunkdb-admin/tree/main/ui-tests' },
+  ]}
+>
+  <h2>The problem</h2>
+  <p>UI tests break when a selector changes, and they are hard to read for anyone who did not write them. A test should say what a person would do and check, and still be precise enough that a failure means something.</p>
+  <p>GroundworkTH (Groundwork Test Harness) runs UI tests written as plain sentences against a real, running desktop app. A language model decides what each sentence means on the current screen; the harness checks that answer, carries it out and records the evidence.</p>
+
+  <h2>What a test looks like</h2>
+  <Code code={test} lang="json" themes={themes} defaultColor={false} />
+  <p>For each step, the harness lists what is on screen (buttons, fields, texts, each named as a screen reader names it) and asks the model which one the step means and what to do with it. Everything is recorded: the candidates offered, the model's raw answer, what was done, the evidence for each assertion, screenshots, and an HTML report.</p>
+  <Code code={run} lang="sh" themes={themes} defaultColor={false} />
+
+  <h2>Key decisions</h2>
+  <ul>
+    <li><b>The model never sees a selector or a coordinate.</b> It gets a list of candidates and answers with one action from a small schema (click, fill, select, key, scroll, wait_for, dismiss, assert), which the harness validates before anything happens.</li>
+    <li><b>"Nothing here matches" is an answer.</b> The model may decline instead of forcing a pick, and the step then fails with that reason.</li>
+    <li><b>Assertions compare the step's claim, not the model's opinion.</b> The model copies "46 documents" from the step; the harness checks it against the screen.</li>
+    <li><b>Negative controls.</b> A test can claim something false on purpose and pass only if the run fails on it, which shows the check can fail at all.</li>
+    <li><b>One boundary.</b> The orchestrator knows nothing app-specific; an adapter per kind of app supplies candidates and carries out actions. A native helper reaches what WebDriver cannot: dialogs, the menu bar, the Dock, real keystrokes.</li>
+    <li><b>Your model, your choice.</b> Ollama, LM Studio or any OpenAI-compatible API, set once outside every repository; a vision model checks steps about how something looks.</li>
+  </ul>
+
+  <h2>Status</h2>
+  <p>GroundworkTH runs the UI tests of <a href="https://github.com/u-schmidt/trunkdb-admin">TrunkDB Admin</a>, a Tauri app on macOS. It has a dashboard to record, run and review tests, and a command line for the terminal and CI. Windows and Linux would each need a native helper of their own and have none yet; small local models handle simple steps but miss negative controls more often.</p>
+</Project>

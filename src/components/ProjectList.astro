@@ -1,0 +1,15 @@
+---
+import { projects } from '../data/projects';
+---
+<div class="ext">
+  {projects.map((p) => (
+    <a class="item" href={p.href}>
+      <div class="ico" style={`background:${p.color}`} aria-hidden="true">{p.short}</div>
+      <div>
+        <h3>{p.name}</h3>
+        <p>{p.summary}</p>
+        <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+      </div>
+    </a>
+  ))}
+</div>
