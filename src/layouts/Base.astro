@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import me from '../assets/me.png';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  published?: Date;
+}
+
+const { title, description = SITE.description, type = 'website', noindex = false, published } = Astro.props;
+const fullTitle = title ? `${title} · Udo Schmidt` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = await getImage({ src: me, width: 600, height: 600, format: 'jpeg', quality: 80 });
+const ogImageUrl = new URL(ogImage.src, Astro.site);
+
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'Home', on: path === '/' },
+  { href: '/projects/', label: 'Projects', on: path.startsWith('/projects') },
+  { href: '/notes/', label: 'Notes', on: path.startsWith('/notes') },
+  { href: '/about/', label: 'About', on: path.startsWith('/about') },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Udo Schmidt · Notes" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#007acc" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Udo Schmidt" />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="en_US" />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary" />
+
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <div class="wrap top">
+        <a class="brand" href="/">Udo Schmidt <span>· software engineer</span></a>
+        <nav aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={n.on ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="status">
+      <div class="wrap">
+        <span class="grow">⎇ main · Hamburg</span>
+        <a href={SITE.github}>GitHub</a>
+        <a href={SITE.linkedin}>LinkedIn</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/imprint/">Imprint</a>
+        <a href="/privacy/">Privacy</a>
+        <button id="theme" type="button" aria-label="Switch colour theme">Theme: auto</button>
+      </div>
+    </footer>
+
+    <script>
+      const modes = ['auto', 'dark', 'light'] as const;
+      const root = document.documentElement;
+      const button = document.getElementById('theme')!;
+      let current: (typeof modes)[number] =
+        root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : 'auto';
+      button.textContent = `Theme: ${current}`;
+      button.addEventListener('click', () => {
+        current = modes[(modes.indexOf(current) + 1) % modes.length];
+        if (current === 'auto') delete root.dataset.theme;
+        else root.dataset.theme = current;
+        try {
+          if (current === 'auto') localStorage.removeItem('theme');
+          else localStorage.setItem('theme', current);
+        } catch {}
+        button.textContent = `Theme: ${current}`;
+        window.dispatchEvent(new Event('themechange'));
+      });
+    </script>
+  </body>
+</html>

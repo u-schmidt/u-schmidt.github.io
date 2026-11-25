@@ -1,0 +1,20 @@
+---
+// Simple reading-width page: imprint, privacy, 404, Markdown pages.
+import Base from './Base.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  frontmatter?: { title?: string; description?: string; noindex?: boolean };
+}
+const fm = Astro.props.frontmatter ?? {};
+const title = Astro.props.title ?? fm.title;
+const description = Astro.props.description ?? fm.description;
+const noindex = Astro.props.noindex ?? fm.noindex ?? false;
+---
+<Base title={title} description={description} noindex={noindex}>
+  <article class="rd prose">
+    <slot />
+  </article>
+</Base>
