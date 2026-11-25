@@ -1,12 +1,9 @@
---- 
-layout: page
-title : Imprint 
-permalink: /imprint/
-subtitle: "" 
-feature-img: "assets/img/header/hk-01.jpg"
-position: 5
-tags: [Page, Imprint]
 ---
+layout: ../layouts/Page.astro
+title: Imprint
+description: Imprint / Impressum of u-schmidt.github.io.
+---
+
 
 # Imprint / Impressum
 
