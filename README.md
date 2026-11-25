@@ -35,13 +35,15 @@ Add `src/content/notes/<slug>.md`:
 ---
 title: Why I'm building my own database
 description: One or two sentences for the list, RSS and link previews.
+summary: Optional. A short "In short" box above the text.
 date: 2026-12-01
 tags: [rust, databases]
 draft: true   # shown in `npm run dev` only; remove to publish
 ---
 ```
 
-Code blocks are highlighted at build time; ` ```mermaid ` blocks are
+A note with four or more `##` sections gets a collapsible table of
+contents. Code blocks are highlighted at build time; ` ```mermaid ` blocks are
 drawn as diagrams in the browser.
 
 ## Publishing

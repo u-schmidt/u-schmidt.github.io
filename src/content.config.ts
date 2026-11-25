@@ -7,6 +7,8 @@ const notes = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** optional short lead box at the top of a note */
+    summary: z.string().optional(),
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),

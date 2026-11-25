@@ -3,6 +3,7 @@ title: "Trunky: Introduction"
 description: An experimental desktop app for AI chat and workspace workflows on a local model host.
 date: 2026-04-11
 tags: [ai, rag, chat, electron, experimental]
+summary: Trunky is an experimental desktop app built with Electron, React, and TypeScript to explore AI-powered chat and workspace workflows. It connects a local OpenAI-compatible host to provide chat completions and embeddings, organizes conversations, and stores workspace data in SQLite, with tools for semantic search, workspace inspection, and prompt orchestration.
 ---
 
 One of the easiest and most convenient ways to learn new technologies is to use them. Everything AI-related is full of buzzwords: from RAG-Systems over Agentic Memory to Classification Heads and Embeddings - it is hard to get an overview and even harder to stay up to date. 

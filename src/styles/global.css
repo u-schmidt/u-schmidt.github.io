@@ -219,3 +219,17 @@ dialog.lightbox { padding: 0; border: 0; background: transparent; max-width: 100
 dialog.lightbox::backdrop { background: rgb(0 0 0 / 0.85); }
 dialog.lightbox button { all: unset; display: grid; place-items: center; width: 100%; height: 100%; cursor: zoom-out; }
 dialog.lightbox img { max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); object-fit: contain; border-radius: 4px; }
+
+/* summary box and table of contents of long notes */
+.summary { font-size: 16px; line-height: 1.65; margin: 0 0 24px; padding: 14px 18px; background: var(--side); border: 1px solid var(--line); border-radius: 6px; }
+.summary b { display: block; font-size: 12px; font-weight: 600; color: var(--mute); margin-bottom: 4px; }
+.toc { margin: 0 0 32px; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; }
+.toc summary { cursor: pointer; padding: 10px 14px; font-size: 13px; color: var(--mute); }
+.toc summary:hover { color: var(--ink); }
+.toc[open] summary { border-bottom: 1px solid var(--line); }
+.toc ol { list-style: none; margin: 0; padding: 10px 14px 12px; }
+.toc li { padding: 3px 0; }
+.toc li.d3 { padding-left: 18px; font-size: 14px; }
+.toc a { color: var(--ink); }
+.toc a:hover { color: var(--acc); }
+.prose h2, .prose h3 { scroll-margin-top: 60px; }
