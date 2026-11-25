@@ -168,9 +168,10 @@ footer.status { background: var(--status); color: #fff; font: 12.5px var(--mono)
 .prose li > ul { margin: 6px 0 0; }
 .prose h2 { font-size: 22px; margin: 40px 0 12px; }
 .prose h3 { font-size: 18px; margin: 32px 0 10px; }
-/* screenshots and diagrams may be wider than the 680px text column: up to 1000px,
-   centred on the column, never wider than the viewport minus its gutters */
-.prose { --wide: min(1000px, calc(100vw - 2 * max(5vw, 16px))); }
+/* screenshots and diagrams: the width of the text, at most a little wider (760px),
+   centred on the column, never wider than the viewport minus its gutters;
+   a click opens them at full size */
+.prose { --wide: min(max(100%, 760px), calc(100vw - 2 * max(5vw, 16px))); }
 .prose img { display: block; width: auto; height: auto; max-width: var(--wide); max-height: 85vh; margin: 8px 0 24px; position: relative; left: 50%; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 6px; cursor: zoom-in; }
 .prose pre.mermaid { width: var(--wide); position: relative; left: 50%; transform: translateX(-50%); }
 .prose code { font: 0.86em var(--mono); background: var(--side); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; }
@@ -227,7 +228,10 @@ dialog.lightbox img { max-width: calc(100vw - 32px); max-height: calc(100vh - 32
 .summary { font-size: 16px; line-height: 1.65; margin: 0 0 24px; padding: 14px 18px; background: var(--side); border: 1px solid var(--line); border-radius: 6px; }
 .summary b { display: block; font-size: 12px; font-weight: 600; color: var(--mute); margin-bottom: 4px; }
 .toc { margin: 0 0 32px; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; }
-.toc summary { cursor: pointer; padding: 10px 14px; font-size: 13px; color: var(--mute); }
+.toc summary { cursor: pointer; padding: 10px 14px; font-size: 13px; color: var(--mute); list-style: none; display: flex; align-items: center; gap: 10px; }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::before { content: '›'; font-size: 16px; line-height: 1; transition: transform 0.15s; }
+.toc[open] summary::before { transform: rotate(90deg); }
 .toc summary:hover { color: var(--ink); }
 .toc[open] summary { border-bottom: 1px solid var(--line); }
 .toc ol { list-style: none; margin: 0; padding: 10px 14px 12px; }
