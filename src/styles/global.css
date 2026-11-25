@@ -20,15 +20,15 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #1e1e1e);
-  --side: light-dark(#f3f3f3, #252526);
+  --bg: light-dark(#ffffff, #181818);
+  --side: light-dark(#f3f3f3, #222222);
   --bar: light-dark(#dddddd, #3c3c3c);
-  --ink: light-dark(#1f1f1f, #d4d4d4);
+  --ink: light-dark(#1f1f1f, #e8e8e8);
   --mute: light-dark(#616161, #9d9d9d);
   --line: light-dark(#e5e5e5, #333333);
-  --acc: light-dark(#005fb8, #3794ff);
+  --acc: light-dark(#005fb8, #4daafc);
   --status: light-dark(#005fb8, #007acc);
-  --hover: light-dark(#e8e8e8, #2a2d2e);
+  --hover: light-dark(#e8e8e8, #282a2b);
   --kw: light-dark(#0000ff, #569cd6);
   --str: light-dark(#a31515, #ce9178);
   --ty: light-dark(#267f99, #4ec9b0);
@@ -36,6 +36,9 @@
   --cm: light-dark(#008000, #6a9955);
   --num: light-dark(#098658, #b5cea8);
   --var: light-dark(#001080, #9cdcfe);
+  /* dark values changed from the preview for more contrast (see git log):
+     bg #1e1e1e→#181818, side #252526→#222222, ink #d4d4d4→#e8e8e8,
+     acc #3794ff→#4daafc (VS Code Dark Modern link colour), hover #2a2d2e→#282a2b */
   --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
 }
 :root[data-theme='light'] { color-scheme: light; }
