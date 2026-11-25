@@ -27,6 +27,20 @@ const p = projects.find((x) => x.name === name)!;
     </dl>
     <div class="prose">
       <slot />
+      {/* TODO(Udo): write "What I learned" for each project, then pass it as
+          <Fragment slot="learned">…</Fragment> on the project's page. Until then
+          the section shows as a placeholder in `npm run dev` only. */}
+      {Astro.slots.has('learned') ? (
+        <>
+          <h2>What I learned</h2>
+          <slot name="learned" />
+        </>
+      ) : import.meta.env.DEV && (
+        <>
+          <h2>What I learned</h2>
+          <p class="draft">To be written by Udo. This placeholder shows in <code>npm run dev</code> only.</p>
+        </>
+      )}
     </div>
     <h2 style="font-size:22px;margin:40px 0 12px">Links</h2>
     <div class="links">

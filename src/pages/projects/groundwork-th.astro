@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import Project from '../../layouts/Project.astro';
 
+// Drafted from the GroundworkTH README and ARCHITECTURE.md.
 const themes = { light: 'light-plus', dark: 'dark-plus' } as const;
 const repo = 'https://github.com/u-schmidt/groundwork-th';
 
@@ -17,10 +18,19 @@ const test = `{
   ]
 }`;
 
+const after = `{
+  "name": "open-cancel-changes-nothing",
+  "steps": ["Click \\"Open database…\\".", "Click Cancel."],
+  "after": [
+    { "unchanged": "\${GROUNDWORK_RUN_DIR}/sample.trunkdb" },
+    { "absent": "\${GROUNDWORK_RUN_DIR}/untitled.trunkdb" }
+  ]
+}`;
+
 const run = `groundwork run                    # all tests, as one run
 groundwork run filter-by-city     # just this one
 groundwork run --suite smoke
-groundwork dashboard              # http://127.0.0.1:4500`;
+groundwork dashboard              # record, run and review at http://127.0.0.1:4500`;
 ---
 <Project
   name="GroundworkTH"
@@ -35,25 +45,33 @@ groundwork dashboard              # http://127.0.0.1:4500`;
     { label: 'Example tests', href: 'https://github.com/u-schmidt/trunkdb-admin/tree/main/ui-tests' },
   ]}
 >
-  <h2>The problem</h2>
+  <h2>Why it exists</h2>
   <p>UI tests break when a selector changes, and they are hard to read for anyone who did not write them. A test should say what a person would do and check, and still be precise enough that a failure means something.</p>
   <p>GroundworkTH (Groundwork Test Harness) runs UI tests written as plain sentences against a real, running desktop app. A language model decides what each sentence means on the current screen; the harness checks that answer, carries it out and records the evidence.</p>
 
-  <h2>What a test looks like</h2>
+  <h2>What it does</h2>
+  <p>A test is a list of steps, the way a tester would write them. <code>@open-people</code> is a group of steps several tests share.</p>
   <Code code={test} lang="json" themes={themes} defaultColor={false} />
   <p>For each step, the harness lists what is on screen (buttons, fields, texts, each named as a screen reader names it) and asks the model which one the step means and what to do with it. Everything is recorded: the candidates offered, the model's raw answer, what was done, the evidence for each assertion, screenshots, and an HTML report.</p>
+  <p>A test can end with checks outside the app, the way a person checks in Finder or a terminal, so "Cancel changes nothing" is a test too:</p>
+  <Code code={after} lang="json" themes={themes} defaultColor={false} />
+  <p>A native macOS helper reaches what WebDriver cannot: open and save panels, alerts, the menu bar, the Dock, real keystrokes. Steps about how something looks ("the window is dark and its text readable") are checked on a screenshot by a vision model.</p>
   <Code code={run} lang="sh" themes={themes} defaultColor={false} />
 
-  <h2>Key decisions</h2>
-  <ul>
-    <li><b>The model never sees a selector or a coordinate.</b> It gets a list of candidates and answers with one action from a small schema (click, fill, select, key, scroll, wait_for, dismiss, assert), which the harness validates before anything happens.</li>
-    <li><b>"Nothing here matches" is an answer.</b> The model may decline instead of forcing a pick, and the step then fails with that reason.</li>
-    <li><b>Assertions compare the step's claim, not the model's opinion.</b> The model copies "46 documents" from the step; the harness checks it against the screen.</li>
-    <li><b>Negative controls.</b> A test can claim something false on purpose and pass only if the run fails on it, which shows the check can fail at all.</li>
-    <li><b>One boundary.</b> The orchestrator knows nothing app-specific; an adapter per kind of app supplies candidates and carries out actions. A native helper reaches what WebDriver cannot: dialogs, the menu bar, the Dock, real keystrokes.</li>
-    <li><b>Your model, your choice.</b> Ollama, LM Studio or any OpenAI-compatible API, set once outside every repository; a vision model checks steps about how something looks.</li>
-  </ul>
+  <h2>Three decisions</h2>
+  <h3>The model never sees a selector or a coordinate</h3>
+  <p>It gets a list of candidates, each an id for this snapshot, a text and a role, and answers with one action from a small schema: click, fill, select, key, scroll, wait_for, dismiss or assert. The harness validates the answer before anything happens. An answer it can't use gets one corrective prompt; a step that still can't be interpreted stops the run instead of guessing. And "nothing here matches" is an allowed answer, which fails the step with that reason.</p>
+  <h3>The model states the claim, the harness compares</h3>
+  <p>For "Assert that 46 documents are listed", the model copies "46 documents" from the step, not from the screen, and the harness checks it against what is shown. A test can also be a <b>negative control</b>: a claim that is false on purpose, such as a count off by one, which passes only if the run fails on it. It shows the check can fail at all.</p>
+  <h3>One boundary</h3>
+  <p>The orchestrator knows tests, steps, traces and reports, and never imports anything app-specific. An adapter per kind of app supplies candidates and carries out actions, with four methods. There is one for Tauri apps; Windows and Linux would each need a native helper of their own behind the same commands.</p>
 
   <h2>Status</h2>
-  <p>GroundworkTH runs the UI tests of <a href="https://github.com/u-schmidt/trunkdb-admin">TrunkDB Admin</a>, a Tauri app on macOS. It has a dashboard to record, run and review tests, and a command line for the terminal and CI. Windows and Linux would each need a native helper of their own and have none yet; small local models handle simple steps but miss negative controls more often.</p>
+  <p>In use for the UI tests of Tauri apps on macOS, among them TrunkDB Admin, whose <a href="https://github.com/u-schmidt/trunkdb-admin/tree/main/ui-tests">test project</a> shows tests, shared steps and suites in practice. What was measured so far:</p>
+  <ul>
+    <li><b>Consistent:</b> the same test five times picked the same elements every time, with no retries.</li>
+    <li><b>A step takes about as long as the model call:</b> 4–6 seconds with a cloud model.</li>
+    <li><b>Small local models</b> handle ordinary steps; negative controls are the hard part. A cloud model got all 16 outcomes right over four tests and four runs.</li>
+  </ul>
+  <p>Open questions: vision as a fallback for apps without accessibility markup, and turning a paragraph into a good plan of steps.</p>
 </Project>

@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import Project from '../../layouts/Project.astro';
+import screenshot from '../../assets/projects/trunkdb-admin.webp';
+
+// Drafted from the TrunkDB Admin README and ARCHITECTURE.md.
+const repo = 'https://github.com/u-schmidt/trunkdb-admin';
+---
+<Project
+  name="TrunkDB Admin"
+  facts={[
+    ['status', 'version 0.1, made and tested on macOS; build it yourself'],
+    ['language', 'Tauri 2, Rust, React, TypeScript'],
+    ['license', 'MIT'],
+  ]}
+  links={[
+    { label: 'Source on GitHub', href: repo },
+    { label: 'Architecture', href: `${repo}/blob/main/ARCHITECTURE.md` },
+    { label: 'trunkdb', href: '/projects/trunkdb/' },
+  ]}
+>
+  <h2>Why it exists</h2>
+  <p><a href="/projects/trunkdb/">trunkdb</a> has a command line, but browsing a collection, trying a filter or seeing why a query was slow is easier in a window. TrunkDB Admin is that window: a desktop app to look into and manage trunkdb files without writing Rust.</p>
+
+  <h2>What it does</h2>
+  <Image src={screenshot} alt="TrunkDB Admin: a recipes collection filtered on ingredients[*].name equals Tomatoes, two documents found, the first shown as JSON" widths={[1000, 2000]} sizes="(max-width: 1032px) 100vw, 1000px" />
+  <ul>
+    <li><b>Overview</b> of a file: collections with their counts and indexes, the file's format and the trunkdb releases that wrote it, and where the space goes.</li>
+    <li><b>Browse</b> a collection as JSON or as a table, sorted and paged by trunkdb.</li>
+    <li><b>Filter</b> with typed rows or with trunkdb's filter language as text, and copy the result as a <code>trunkdb find</code> command.</li>
+    <li><b>Groups:</b> documents counted per value of up to three fields, with sums, averages and more; each group's documents one click away.</li>
+    <li><b>Explain</b> how trunkdb ran what is shown, and what the plans it passed over would have read, each one click away as an index hint.</li>
+    <li><b>Edit</b> documents in a JSON editor that never rewrites your text; manage indexes; check, export, compact and import.</li>
+    <li><b>Live:</b> opened read-only beside a running app, a list follows what the app writes and refreshes by itself.</li>
+  </ul>
+
+  <h2>Three decisions</h2>
+  <h3>All behaviour in a core without a window</h3>
+  <p>Three layers: a React frontend, a thin Tauri shell, and <code>admin-core</code>, a Rust crate that holds everything that decides what happens to a database. The core knows nothing of Tauri or the UI and is tested with <code>cargo test</code> against real temporary databases. The frontend shows and asks: it never filters, sorts or parses filter text, and the backend refuses whatever it shouldn't do, even when a disabled button is bypassed. The app uses trunkdb only through its public API; a missing capability is a change to trunkdb, not a workaround here.</p>
+  <h3>Values cross as text</h3>
+  <p>JavaScript would lose some trunkdb values: integers beyond 2⁵³, the difference between <code>2</code> and <code>2.0</code>, NaN, binary data. So nothing crosses from Rust to the frontend as a parsed value. Documents travel as JSON text, which the frontend shows and edits but never parses, and the editor gives back exactly the text it was given.</p>
+  <h3>One snapshot per request, and no surprises for the file</h3>
+  <p>A page of the list, its total and its groups are each read in one snapshot, so the count and the rows shown always belong together. Before an open for editing would raise a file's format, the app asks and offers to open it read-only instead, because an older trunkdb could not read the file afterwards.</p>
+
+  <h2>Status</h2>
+  <p>Version 0.1, made and tested on macOS, with trunkdb 0.43 built in. It isn't signed or notarized, so it is built from source. Its UI tests run with <a href="/projects/groundwork-th/">GroundworkTH</a>; the native dialogs, the menu and quitting are tried by hand. Known limits: a file another program has open for writing opens here read-only, and Windows and Linux may build but aren't tried.</p>
+</Project>

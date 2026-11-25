@@ -4,7 +4,6 @@ export interface Project {
   color: string;
   summary: string;
   tags: string[];
-  /** a page on this site, or the repository */
   href: string;
   repo: string;
 }
@@ -27,7 +26,7 @@ export const projects: Project[] = [
     summary:
       'A desktop app to look into trunkdb files without writing Rust: browse, filter, group and see how each query ran.',
     tags: ['tauri', 'react', 'typescript'],
-    href: 'https://github.com/u-schmidt/trunkdb-admin',
+    href: '/projects/trunkdb-admin/',
     repo: 'https://github.com/u-schmidt/trunkdb-admin',
   },
   {
@@ -47,7 +46,7 @@ export const projects: Project[] = [
     summary:
       'Memory for AI agents: conversations split into topics, kept as fragments and found again by meaning, people and time.',
     tags: ['python', 'ai agents'],
-    href: 'https://github.com/u-schmidt/eidolon',
+    href: '/projects/eidolon/',
     repo: 'https://github.com/u-schmidt/eidolon',
   },
 ];
