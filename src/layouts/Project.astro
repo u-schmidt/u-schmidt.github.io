@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { projects } from '../data/projects';
 
 interface Props {
@@ -32,4 +33,5 @@ const p = projects.find((x) => x.name === name)!;
       {links.map((l, i) => <a class={i === 0 ? 'btn pri' : 'btn'} href={l.href}>{l.label}</a>)}
     </div>
   </article>
+  <Lightbox />
 </Base>

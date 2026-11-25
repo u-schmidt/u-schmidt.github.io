@@ -1,0 +1,31 @@
+---
+// Click a screenshot in the text to see it at full size; click, Esc or Enter closes it.
+---
+<dialog class="lightbox" aria-label="Image at full size">
+  <button type="button" aria-label="Close"><img alt="" /></button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dialog) {
+    const big = dialog.querySelector('img')!;
+    dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+    for (const img of document.querySelectorAll<HTMLImageElement>('.prose img')) {
+      // Size the box before a lazy image loads, so the text does not jump:
+      // as wide as the image allows, capped by the wide column and 85% of the screen height.
+      const w = Number(img.getAttribute('width')), h = Number(img.getAttribute('height'));
+      if (w && h) img.style.width = `min(var(--wide), ${w}px, calc(85vh * ${(w / h).toFixed(4)}))`;
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      const open = () => {
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        dialog.showModal();
+      };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    }
+  }
+</script>

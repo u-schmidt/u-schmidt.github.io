@@ -165,7 +165,11 @@ footer.status { background: var(--status); color: #fff; font: 12.5px var(--mono)
 .prose li > ul { margin: 6px 0 0; }
 .prose h2 { font-size: 22px; margin: 40px 0 12px; }
 .prose h3 { font-size: 18px; margin: 32px 0 10px; }
-.prose img { display: block; max-width: 100%; width: auto; height: auto; max-height: 80vh; margin: 8px auto 24px; border: 1px solid var(--line); border-radius: 6px; }
+/* screenshots and diagrams may be wider than the 680px text column: up to 1000px,
+   centred on the column, never wider than the viewport minus its gutters */
+.prose { --wide: min(1000px, calc(100vw - 2 * max(5vw, 16px))); }
+.prose img { display: block; width: auto; height: auto; max-width: var(--wide); max-height: 85vh; margin: 8px 0 24px; position: relative; left: 50%; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 6px; cursor: zoom-in; }
+.prose pre.mermaid { width: var(--wide); position: relative; left: 50%; transform: translateX(-50%); }
 .prose code { font: 0.86em var(--mono); background: var(--side); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; }
 .prose pre code { background: none; border: 0; padding: 0; font: inherit; }
 .prose pre, pre.snip { font: 13.5px/1.7 var(--mono); background: var(--side); border: 1px solid var(--line); border-radius: 6px; margin: 0 0 24px; padding: 14px 16px; overflow-x: auto; }
@@ -209,3 +213,9 @@ pre.mermaid svg { max-width: 100%; height: auto; }
 }
 
 .phead { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: center; margin: 22px 0 10px; }
+
+/* lightbox for screenshots */
+dialog.lightbox { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+dialog.lightbox::backdrop { background: rgb(0 0 0 / 0.85); }
+dialog.lightbox button { all: unset; display: grid; place-items: center; width: 100%; height: 100%; cursor: zoom-out; }
+dialog.lightbox img { max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); object-fit: contain; border-radius: 4px; }

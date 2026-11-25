@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { getNotes, longMonthYear, monthYear, readingMinutes, tagSlug, type Note } from '../../lib/notes';
 import { SITE } from '../../data/site';
 
@@ -41,6 +42,7 @@ const { title, description, date, tags, draft } = note.data;
       </nav>
     )}
   </article>
+  <Lightbox />
 </Base>
 
 <script>
