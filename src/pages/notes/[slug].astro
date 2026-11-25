@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNotes, longMonthYear, monthYear, readingMinutes, tagSlug, type Note } from '../../lib/notes';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const notes = await getNotes(); // newest first
+  return notes.map((note, i) => ({
+    params: { slug: note.id },
+    props: { note, newer: notes[i - 1], older: notes[i + 1] },
+  }));
+}
+
+interface Props { note: Note; newer?: Note; older?: Note }
+const { note, newer, older } = Astro.props;
+const { Content } = await render(note);
+const { title, description, date, tags, draft } = note.data;
+---
+<Base title={title} description={description} type="article" published={date} noindex={draft}>
+  <article class="rd">
+    <a class="back mono" href="/notes/">← notes</a>
+    {draft && <p class="draft">Draft: visible only in <code>npm run dev</code>, not part of the built site.</p>}
+    <h1>{title}</h1>
+    <p class="meta mono">
+      <time datetime={date.toISOString().slice(0, 10)}>{longMonthYear(date)}</time>
+      · {readingMinutes(note.body)} min read
+      {tags.length > 0 && <>· {tags.map((t, i) => <>{i > 0 && ', '}<a href={`/notes/tags/${tagSlug(t)}/`}>{t}</a></>)}</>}
+    </p>
+    <div class="prose">
+      <Content />
+    </div>
+    <div class="reply">
+      <b>Building something similar?</b>
+      <p>I'd like to hear about it. Write to me on <a href={SITE.linkedin}>LinkedIn</a>, or find me on <a href={SITE.github}>GitHub</a>.</p>
+    </div>
+    {(older || newer) && (
+      <nav class="pager" aria-label="More notes">
+        {older && <a class="prev" href={`/notes/${older.id}/`}><small>← Previous · {monthYear(older.data.date)}</small>{older.data.title}</a>}
+        {newer && <a class="next" href={`/notes/${newer.id}/`}><small>Next · {monthYear(newer.data.date)} →</small>{newer.data.title}</a>}
+      </nav>
+    )}
+  </article>
+</Base>
+
+<script>
+  // Draw Mermaid diagrams, only where a note has one; redraw when the theme changes.
+  // Markdown renders ```mermaid as a highlighted code block; swap each for a <pre class="mermaid">.
+  const blocks = [...document.querySelectorAll<HTMLElement>('pre[data-language="mermaid"]')].map((code) => {
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid';
+    pre.dataset.src = code.textContent ?? '';
+    pre.textContent = pre.dataset.src;
+    code.replaceWith(pre);
+    return pre;
+  });
+  if (blocks.length) (async () => {
+    const { default: mermaid } = await import('mermaid');
+    const draw = async () => {
+      const root = document.documentElement.dataset.theme;
+      const dark = root ? root === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+      for (const b of blocks) {
+        b.removeAttribute('data-processed');
+        b.textContent = b.dataset.src ?? '';
+      }
+      await mermaid.run({ nodes: blocks });
+    };
+    await draw();
+    window.addEventListener('themechange', draw);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  })();
+</script>

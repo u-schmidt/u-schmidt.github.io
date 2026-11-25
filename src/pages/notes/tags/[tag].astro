@@ -1,0 +1,26 @@
+---
+import Base from '../../../layouts/Base.astro';
+import NoteRow from '../../../components/NoteRow.astro';
+import { getNotes, tagSlug } from '../../../lib/notes';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  const tags = new Map<string, string>();
+  for (const n of notes) for (const t of n.data.tags) tags.set(tagSlug(t), t);
+  return [...tags].map(([slug, name]) => ({
+    params: { tag: slug },
+    props: { name, notes: notes.filter((n) => n.data.tags.some((t) => tagSlug(t) === slug)) },
+  }));
+}
+
+const { name, notes } = Astro.props;
+---
+<Base title={`Notes tagged ${name}`} description={`Notes by Udo Schmidt tagged ${name}.`}>
+  <section class="block first">
+    <div class="wrap">
+      <a class="mono" href="/notes/" style="font-size:13px;color:var(--mute)">← all notes</a>
+      <h1 style="margin-top:14px">Notes tagged <span class="mono">{name}</span></h1>
+      <div class="posts">{notes.map((note) => <NoteRow note={note} />)}</div>
+    </div>
+  </section>
+</Base>

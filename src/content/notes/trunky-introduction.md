@@ -1,19 +1,15 @@
 ---
-layout: post
-title: Trunky - Introduction
-feature-img: "assets/img/portfolio/trunky-01.jpg"
-excerpt: Trunky is an experimental desktop app built with Electron, React, and TypeScript to explore AI-powered chat and workspace workflows. It connects a local OpenAI-compatible host to provide chat completions and embeddings. The app organizes conversations, allows message editing, and stores workspace data in SQLite. It includes tools for semantic search, workspace inspection, and prompt orchestration. 
-tags: [AI, RAG, Chat, Experimental, Electron]
-categories: [AI-Experiments]
+title: "Trunky: Introduction"
+description: An experimental desktop app for AI chat and workspace workflows on a local model host.
+date: 2026-04-11
+tags: [ai, rag, chat, electron, experimental]
 ---
 
 One of the easiest and most convenient ways to learn new technologies is to use them. Everything AI-related is full of buzzwords: from RAG-Systems over Agentic Memory to Classification Heads and Embeddings - it is hard to get an overview and even harder to stay up to date. 
 
 So that's why I started this side project: to become more familiar with all that and learn how to build modern, AI-oriented applications. And I would like to share my journey with you.
 
-<!-- more -->
-
-# Introducing Trunky
+## Introducing Trunky
 
 I want to introduce you to Trunky - a learning-first AI project built with Electron, React, and TypeScript. It is a playground for experimenting with large language models, tool orchestration, workspace memory, and prompt engineering. You can find the source code of Trunky at GitHub: https://github.com/u-schmidt/trunky.
 
@@ -43,7 +39,7 @@ Today Trunky is:
 - a workspace-based knowledge assistant that enables the AI model to interact with workspace data through tools
 - a sandbox for trying ideas like semantic search, tool-enabled reasoning, and multi-model integration
 
-![Trunky chat view](<../../../../assets/img/posts/Screenshot 2026-04-07 at 00.22.16.png>)
+![Trunky chat view](../../assets/notes/trunky-chat.png)
 
 In the image above, you can see Trunky's main screen. Like many other AI chat applications, you have your chat history and input area in the middle, along with side panes for managing conversations and workspace information.
 
@@ -56,13 +52,13 @@ The main view of the application. Here you can chat with the LLM model and use i
 
 Trunky can automatically filter information from your conversation and store it in the workspace. The software then uses this data as an additional source of information, like in the example below.
 
-![Trunky chat meassage](<../../../../assets/img/posts/Screenshot 2026-04-10 at 21.32.40.png>)
+![Trunky chat message](../../assets/notes/trunky-message.png)
 
 You can see that Trunky used the **searchSemanticInformation**-tool to gather information about an upcoming trip to Denmark, which Trunky was told about in another conversation and is not part of its current chat history. 
 
 In Trunky, you can always check what information it has in its workspace storage using the **Workspace Inspector**.
 
-<img style="height: 750px" src="../../../../assets/img/posts/Screenshot 2026-04-10 at 21.35.19.png">
+![Trunky workspace inspector](../../assets/notes/trunky-inspector.png)
 
 Here, you can not only see what is currently in your workspace, but also manually change, outdate, or restore a past version.
 
