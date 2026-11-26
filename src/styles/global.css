@@ -174,6 +174,7 @@ footer.status { background: var(--status); color: #fff; font: 12.5px var(--mono)
 .prose { --wide: min(max(100%, 760px), calc(100vw - 2 * max(5vw, 16px))); }
 .prose img { display: block; width: auto; height: auto; max-width: var(--wide); max-height: 85vh; margin: 8px 0 24px; position: relative; left: 50%; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 6px; cursor: zoom-in; }
 .prose pre.mermaid { width: var(--wide); position: relative; left: 50%; transform: translateX(-50%); }
+.prose em { font-weight: 500; color: var(--ink); }
 .prose code { font: 0.86em var(--mono); background: var(--side); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; }
 .prose pre code { background: none; border: 0; padding: 0; font: inherit; }
 .prose pre, pre.snip { font: 13.5px/1.7 var(--mono); background: var(--side); border: 1px solid var(--line); border-radius: 6px; margin: 0 0 24px; padding: 14px 16px; overflow-x: auto; }

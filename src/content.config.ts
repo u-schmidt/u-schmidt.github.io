@@ -12,6 +12,8 @@ const notes = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /** optional own wording for the contact box at the end of a note */
+    invite: z.object({ title: z.string(), text: z.string() }).optional(),
   }),
 });
 

@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 interface Props { note: Note; newer?: Note; older?: Note }
 const { note, newer, older } = Astro.props;
 const { Content, headings } = await render(note);
-const { title, description, summary, date, tags, draft } = note.data;
+const { title, description, summary, date, tags, draft, invite } = note.data;
 // A table of contents for long notes: four or more sections.
 const sections = headings.filter((h) => h.depth === 2);
 const toc = sections.length >= 4 ? headings.filter((h) => h.depth === 2 || h.depth === 3) : [];
@@ -44,8 +44,8 @@ const toc = sections.length >= 4 ? headings.filter((h) => h.depth === 2 || h.dep
       <Content />
     </div>
     <div class="reply">
-      <b>Building something similar?</b>
-      <p>I'd like to hear about it. Write to me on <a href={SITE.linkedin}>LinkedIn</a>, or find me on <a href={SITE.github}>GitHub</a>.</p>
+      <b>{invite?.title ?? 'Building something similar?'}</b>
+      <p>{invite ? `${invite.text} ` : "I'd like to hear about it. "}Write to me on <a href={SITE.linkedin}>LinkedIn</a>, or find me on <a href={SITE.github}>GitHub</a>.</p>
     </div>
     {(older || newer) && (
       <nav class="pager" aria-label="More notes">
