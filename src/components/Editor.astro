@@ -32,6 +32,7 @@ users.<span class="f">ensure_index</span>([<span class="s">"team"</span>, <span 
     key: 'gw',
     tab: 'filter-by-city.json',
     crumb: 'groundwork-th › tests › filter-by-city.json',
+    wrap: true, // long strings wrap like VS Code's word wrap; JSON can't break inside a string
     cap: 'GroundworkTH: a UI test as sentences, run by a model against the real app.',
     code: L(`{
   <span class="v">"name"</span>: <span class="s">"filter-by-city"</span>,
@@ -51,8 +52,10 @@ users.<span class="f">ensure_index</span>([<span class="s">"team"</span>, <span 
     crumb: 'zsh › ~/data',
     cap: 'The trunkdb command line: inspect, query and explain a database file.',
     code: L(`<span class="c">$</span> trunkdb info app.trunkdb
-<span class="c">$</span> trunkdb find app.trunkdb users <span class="s">'age >= 30 order by name limit 10'</span>
-<span class="c">$</span> trunkdb find app.trunkdb users <span class="s">'age >= 30'</span> --explain
+<span class="c">$</span> trunkdb find app.trunkdb users \\
+    <span class="s">'age >= 30 order by name limit 10'</span>
+<span class="c">$</span> trunkdb find app.trunkdb users \\
+    <span class="s">'age >= 30'</span> --explain
 <span class="c">$</span> trunkdb fields app.trunkdb users
 <span class="c">$</span> trunkdb check app.trunkdb
 <span class="c">$</span> trunkdb compact app.trunkdb`),
@@ -68,7 +71,7 @@ users.<span class="f">ensure_index</span>([<span class="s">"team"</span>, <span 
   {panes.map((p, i) => (
     <div role="tabpanel" id={`pane-${p.key}`} aria-labelledby={`tab-${p.key}`} hidden={i !== 0}>
       <div class="crumb mono">{p.crumb}</div>
-      <pre class="lines" tabindex="0"><Fragment set:html={p.code} /></pre>
+      <pre class:list={['lines', { wrap: p.wrap }]} tabindex="0"><Fragment set:html={p.code} /></pre>
       <div class="cap">{p.cap}</div>
     </div>
   ))}

@@ -104,6 +104,7 @@ h1 { font-size: clamp(32px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -0.
 pre.lines { margin: 0; padding: 14px 0; font: 13.5px/1.7 var(--mono); overflow: auto; counter-reset: ln; }
 .editor pre.lines { height: calc(13 * 1.7 * 13.5px + 28px + 12px); }
 pre.lines .l { display: block; padding-right: 16px; white-space: pre; }
+pre.lines.wrap .l { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc(3.2em + 6ch); text-indent: calc(-3.2em - 6ch); }
 pre.lines .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3.2em; padding-right: 1.2em; text-align: right; color: var(--mute); opacity: 0.6; }
 .k { color: var(--kw); } .s { color: var(--str); } .t { color: var(--ty); } .f { color: var(--fn); } .c { color: var(--cm); } .n { color: var(--num); } .v { color: var(--var); }
 .cap { font-size: 13px; line-height: 20px; height: 37px; color: var(--mute); padding: 8px 16px; border-top: 1px solid var(--line); background: var(--side); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

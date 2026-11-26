@@ -3,7 +3,7 @@ title: "Why I'm building my own database (and who writes the code)"
 description: "Every developer dreams of writing their own database. I finally did. Well, sort of."
 date: 2026-12-01
 tags: [rust, databases]
-draft: true
+draft: false
 invite:
   title: "Into databases too?"
   text: "I'm always happy to talk about trunkdb and of course other databases, to share experience and to get in touch with other database enthusiasts. The same applies if you are thinking about contributing, or are looking for mates to team up with on other exciting projects."
