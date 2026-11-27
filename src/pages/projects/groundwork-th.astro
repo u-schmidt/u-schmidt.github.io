@@ -1,5 +1,9 @@
 ---
 import { Code } from 'astro:components';
+import { Image } from 'astro:assets';
+import report from '../../assets/projects/groundwork-report.webp';
+import dashboard from '../../assets/projects/groundwork-dashboard.webp';
+import record from '../../assets/projects/groundwork-record.webp';
 import Project from '../../layouts/Project.astro';
 
 // Drafted from the GroundworkTH README and ARCHITECTURE.md.
@@ -45,41 +49,57 @@ groundwork dashboard              # record, run and review at http://127.0.0.1:4
     { label: 'Example tests', href: 'https://github.com/u-schmidt/trunkdb-admin/tree/main/ui-tests' },
   ]}
 >
-  <h2>Why it exists</h2>
-  <p>UI tests break when a selector changes, and they are hard to read for anyone who did not write them. A test should say what a person would do and check, and still be precise enough that a failure means something.</p>
-  <p>GroundworkTH (Groundwork Test Harness) runs UI tests written as plain sentences against a real, running desktop app. A language model decides what each sentence means on the current screen; the harness checks that answer, carries it out and records the evidence.</p>
+  <h2>The problem</h2>
+  <p>Applications need testing. Not everything can be tested by unit or integration tests only, especially UIs. Frameworks for automated UI and end-to-end testing are either expensive, hard to learn, hard to maintain, unreliable or a combination of all of it.</p>
+  <p>Manual UI testing is not much better: done correctly it is extremely time-consuming. A well-executed, well-documented manual test case is something that takes a lot of effort. Not once, but every time the test is done.</p>
+  <p>In my experience, in a private project, these tests are the first thing that falls behind.</p>
+
+  <h2>An idea for a solution</h2>
+  <p>LLMs have become great at understanding human language and human intention. Agent harnesses are getting more and more powerful and enable AI agents to act in clever ways to reach their goals.</p>
+  <p>GroundworkTH is my answer to the question of how an LLM clamped into a testing harness can provide flexible, nearly automatic test coverage in end-to-end testing.</p>
 
   <h2>What it does</h2>
-  <p>A test is a list of steps, the way a tester would write them. <code>@open-people</code> is a group of steps several tests share.</p>
+  <p>A test is a list of steps, each one written in a way a tester would write them to have another human execute them. The example below shows a simple test written for TrunkDB Admin for a basic filter condition. <code>@open-people</code> is a group of steps several tests share.</p>
   <Code code={test} lang="json" themes={themes} defaultColor={false} />
   <p>For each step, the harness lists what is on screen (buttons, fields, texts, each named as a screen reader names it) and asks the model which one the step means and what to do with it. Everything is recorded: the candidates offered, the model's raw answer, what was done, the evidence for each assertion, screenshots, and an HTML report.</p>
+  <Image src={report} alt="GroundworkTH run report: the test admin-appearance-survives-restart passed; step 1 chose View, Appearance, Dark in the menu bar from 36 candidates, step 2 pressed Command-Q, each with its timings and the action as JSON" widths={[772, 1544]} sizes="(max-width: 1032px) 100vw, 772px" />
   <p>A test can end with checks outside the app, the way a person checks in Finder or a terminal, so "Cancel changes nothing" is a test too:</p>
   <Code code={after} lang="json" themes={themes} defaultColor={false} />
   <p>A native macOS helper reaches what WebDriver cannot: open and save panels, alerts, the menu bar, the Dock, real keystrokes. Steps about how something looks ("the window is dark and its text readable") are checked on a screenshot by a vision model.</p>
   <Code code={run} lang="sh" themes={themes} defaultColor={false} />
 
-  <h2>Three decisions</h2>
+  <h2>Key decisions</h2>
   <h3>The model never sees a selector or a coordinate</h3>
   <p>It gets a list of candidates, each an id for this snapshot, a text and a role, and answers with one action from a small schema: click, fill, select, key, scroll, wait_for, dismiss or assert. The harness validates the answer before anything happens. An answer it can't use gets one corrective prompt; a step that still can't be interpreted stops the run instead of guessing. And "nothing here matches" is an allowed answer, which fails the step with that reason.</p>
   <h3>The model states the claim, the harness compares</h3>
   <p>For "Assert that 46 documents are listed", the model copies "46 documents" from the step, not from the screen, and the harness checks it against what is shown. A test can also be a <b>negative control</b>: a claim that is false on purpose, such as a count off by one, which passes only if the run fails on it. It shows the check can fail at all.</p>
   <h3>One boundary</h3>
   <p>The orchestrator knows tests, steps, traces and reports, and never imports anything app-specific. An adapter per kind of app supplies candidates and carries out actions, with four methods. There is one for Tauri apps; Windows and Linux would each need a native helper of their own behind the same commands.</p>
+  <h3>Flexible model selection</h3>
+  <p>Every tester can select their own preferred model to find a balance between reliability and costs.</p>
+
+  <h2>Recording sessions</h2>
+  <p>Test steps can be live recorded to verify the action the model takes for a specific step until the result fits the tester's expectation.</p>
+  <Image src={record} alt="Recording a test in the GroundworkTH dashboard: one step already kept, the next step, selecting the people collection from the sidebar, ran as a click on people, with buttons to keep it or try again" widths={[935, 1870]} sizes="(max-width: 1032px) 100vw, 935px" />
 
   <h2>Status</h2>
-  <p>In use for the UI tests of Tauri apps on macOS, among them TrunkDB Admin, whose <a href="https://github.com/u-schmidt/trunkdb-admin/tree/main/ui-tests">test project</a> shows tests, shared steps and suites in practice. What was measured so far:</p>
+  <p>In use for the UI tests of Tauri apps on macOS, among them TrunkDB Admin, whose <a href="https://github.com/u-schmidt/trunkdb-admin/tree/main/ui-tests">test project</a> shows tests, shared steps and suites in practice.</p>
+  <Image src={dashboard} alt="GroundworkTH dashboard for the TrunkDB Admin test project: 45 tests in two suites, shared steps, and each test with its number of steps and last run" widths={[1000, 2000]} sizes="(max-width: 1032px) 100vw, 1000px" />
+  <p>What was measured so far:</p>
   <ul>
-    <li><b>Consistent:</b> the same test five times picked the same elements every time, with no retries.</li>
-    <li><b>A step takes about as long as the model call:</b> 4–6 seconds with a cloud model.</li>
-    <li><b>Small local models</b> handle ordinary steps; negative controls are the hard part. A cloud model got all 16 outcomes right over four tests and four runs.</li>
+    <li><b>Consistent:</b> repeatable results over hundreds of test steps.</li>
+    <li><b>A step takes only about as long as the model call:</b> 4–6 seconds with a cloud model.</li>
+    <li><b>Small local models</b> handle ordinary steps; negative controls are the hard part.</li>
   </ul>
-  <p>Open questions: vision as a fallback for apps without accessibility markup, and turning a paragraph into a good plan of steps.</p>
-  {/* TODO(Udo): your closing section, with its own heading (a suggestion is filled in). To use it: delete the next line and the closing comment line after the Fragment, then write your text, one p element per paragraph. */}
-  {/*
+  <p>Known limits: it runs on macOS only, the one adapter so far is for Tauri apps built with the WebDriver plugin, and it needs a model, local or in the cloud.</p>
+
   <Fragment slot="learned">
-    <h2>What surprised me</h2>
-    <p>Your first paragraph.</p>
-    <p>Your second paragraph.</p>
+  <h2>One more word about model selection</h2>
+  <p>I tried different models for the harness: locally hosted LLMs up to 27b parameters, cloud hosted LLMs from different vendors as well as some decision models. Different models came with their own pros and cons and I can just encourage everyone to try for themselves which model fits best for their case, but I made two general realizations:</p>
+  <ul>
+    <li>the bigger the model the better the results</li>
+    <li>decision models had no benefit over LLMs</li>
+  </ul>
+  <p>The second one was kind of surprising to me. Maybe the decision models available to me just had the disadvantage of size, but I was kind of disappointed by their performance. Following this recognition, support for decision models has been postponed.</p>
   </Fragment>
-  */}
 </Project>
