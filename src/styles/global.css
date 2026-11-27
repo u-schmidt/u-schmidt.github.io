@@ -148,6 +148,11 @@ a.tag:hover { color: var(--ink); border-color: var(--acc); text-decoration: none
 /* about */
 .about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 56px); }
 .about p { margin: 0 0 14px; max-width: 38em; }
+.portrait { float: left; width: 260px; height: auto; margin: 6px 24px 8px 0; border-radius: 6px; border: 1px solid var(--line); }
+.about h2 { clear: left; }
+.about .ev { margin-top: 112px; }
+@media (max-width: 860px) { .about .ev { margin-top: 0; } }
+@media (max-width: 640px) { .portrait { width: 150px; margin-right: 16px; } }
 .ev { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; align-self: start; }
 .ev h3 { font-size: 14px; margin: 0; padding: 10px 14px; background: var(--side); border-bottom: 1px solid var(--line); font-weight: 600; }
 .ev div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }

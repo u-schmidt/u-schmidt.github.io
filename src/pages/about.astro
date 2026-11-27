@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import me from '../assets/me.png';
+import portrait from '../assets/about-portrait.webp';
 import { SITE } from '../data/site';
 
 ---
@@ -9,14 +9,11 @@ import { SITE } from '../data/site';
   <section class="block first">
     <div class="wrap about">
       <div>
-        <div class="me">
-          <Image class="avatar" src={me} alt="" width={112} height={112} />
-          <div>Udo Schmidt<small>Hamburg, Germany</small></div>
-        </div>
         <h1>About</h1>
         <p class="sub">Originally from Berlin, I moved north a few years ago.</p>
+        <Image class="portrait" src={portrait} alt="Udo Schmidt, black and white portrait, eyes closed, arms resting on a table" widths={[260, 520]} sizes="260px" />
 
-        <p>I've always wanted to know how things work: what is behind something, how it is structured, and why it is the way it is and not another. That is what got me into software, and it's still what keeps me at it.</p>
+        <p>I've always wanted to know how things work: what is behind something, how it is structured, and why it is the way it is and not another. That is what got me into software, and still keeps me at it.</p>
         <p>Some ideas stuck with me along the way. Document databases blew my mind when I first learned that not everything has to be relational and schema-bound to be fast and scalable; these days I'm writing one. AI agents fascinate me: their harnesses and especially their memory. What memory does an AI need to feel like a human partner in conversation? How do humans remember, what triggers a specific memory item and how can this be transferred to AI?</p>
         <p>Beyond all those theoretical considerations I believe software should be enjoyable to use. So I like to provide not only working code, but software that wraps a technical function in an interface someone likes to use.</p>
         <p>Away from the keyboard, I enjoy photography. Just like in software development, I relish the process of creation: working alone or in a team to turn an idea into a piece of art, even if it's not world-class.</p>
