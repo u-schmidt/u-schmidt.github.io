@@ -19,6 +19,9 @@
 }
 
 :root {
+  --logo-ink: light-dark(#0F2747, #FFFFFF);
+  --logo-accent: #0E8FB8;
+  --logo-tint: light-dark(#0E8FB812, #0E8FB81A);
   color-scheme: light dark;
   --bg: light-dark(#ffffff, #181818);
   --side: light-dark(#f3f3f3, #222222);
@@ -120,6 +123,8 @@ h2 { font-size: 26px; letter-spacing: -0.01em; margin: 0 0 6px; font-weight: 600
 .ext { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 .item { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 18px 12px; border-radius: 6px; color: var(--ink); }
 .item:hover { background: var(--hover); text-decoration: none; }
+.ico.logo { background: var(--side); border: 1px solid var(--line); }
+.ico.logo .mark { width: 38px; height: 38px; }
 .ico { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; font: 600 15px var(--mono); color: #fff; }
 .item h3 { margin: 0; font-size: 17px; font-weight: 600; }
 .item p { margin: 4px 0 8px; color: var(--mute); font-size: 15px; }

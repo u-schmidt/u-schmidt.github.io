@@ -9,7 +9,7 @@ const repo = 'https://github.com/u-schmidt/trunkdb-admin';
 <Project
   name="TrunkDB Admin"
   facts={[
-    ['status', 'version 0.1, made and tested on macOS; build it yourself'],
+    ['status', 'version 0.2, made and tested on macOS; build it yourself'],
     ['language', 'Tauri 2, Rust, React, TypeScript'],
     ['license', 'MIT'],
   ]}
@@ -19,23 +19,29 @@ const repo = 'https://github.com/u-schmidt/trunkdb-admin';
     { label: 'trunkdb', href: '/projects/trunkdb/' },
   ]}
 >
-  <h2>Why it exists</h2>
-  <p><a href="/projects/trunkdb/">trunkdb</a> has a command line, but browsing a collection, trying a filter or seeing why a query was slow is easier in a window. TrunkDB Admin is that window: a desktop app to look into and manage trunkdb files without writing Rust.</p>
+  <h2>Why I built it</h2>
+  <p>When I start wiring up an application to a database and the first data flows into it, I want to explore the data that the database receives and retrieves from a <em>neutral</em> perspective that is not the application I am developing.</p>
+  <p>For trunkdb this has been the CLI.</p>
+  <p>Over time, trunkdb became more capable and so did its query language and what it could express. At the same time, the data I put into it became bigger and the filters I tried and used became more complex.</p>
+  <p>TrunkDB Admin has been the answer to this growing complexity and variety of information trunkdb offers to its users.</p>
 
   <h2>What it does</h2>
+  <p><a href="/projects/trunkdb/">trunkdb</a> has a command line tool, but browsing a collection, trying a filter or finding out why a query was slow is easier in a GUI.</p>
   <Image src={screenshot} alt="TrunkDB Admin: a recipes collection filtered on ingredients[*].name equals Tomatoes, two documents found, the first shown as JSON" widths={[1000, 2000]} sizes="(max-width: 1032px) 100vw, 1000px" />
   <ul>
-    <li><b>Overview</b> of a file: collections with their counts and indexes, the file's format and the trunkdb releases that wrote it, and where the space goes.</li>
+    <li><b>Overview</b> of a database: collections with their counts and indexes, its file format and the trunkdb releases that wrote it.</li>
+    <li><b>Storage:</b> deeper analysis of where the storage goes and what a compaction would save.</li>
+    <li><b>Tools:</b> consistency check, export and import data.</li>
     <li><b>Browse</b> a collection as JSON or as a table, sorted and paged by trunkdb.</li>
     <li><b>Filter</b> with typed rows or with trunkdb's filter language as text, and copy the result as a <code>trunkdb find</code> command.</li>
-    <li><b>Groups:</b> documents counted per value of up to three fields, with sums, averages and more; each group's documents one click away.</li>
+    <li><b>Groups:</b> aggregate documents per value of up to three fields, with count, sums, averages and more; each group's documents one click away.</li>
     <li><b>Explain</b> how trunkdb ran what is shown, and what the plans it passed over would have read, each one click away as an index hint.</li>
-    <li><b>Edit</b> documents in a JSON editor that never rewrites your text; manage indexes; check, export, compact and import.</li>
+    <li><b>Edit and Create</b> documents in a JSON editor that never rewrites your text; manage indexes.</li>
     <li><b>Live:</b> opened read-only beside a running app, a list follows what the app writes and refreshes by itself.</li>
   </ul>
 
   <h2>Three decisions</h2>
-  <h3>All behaviour in a core without a window</h3>
+  <h3>All behaviour in a core crate</h3>
   <p>Three layers: a React frontend, a thin Tauri shell, and <code>admin-core</code>, a Rust crate that holds everything that decides what happens to a database. The core knows nothing of Tauri or the UI and is tested with <code>cargo test</code> against real temporary databases. The frontend shows and asks: it never filters, sorts or parses filter text, and the backend refuses whatever it shouldn't do, even when a disabled button is bypassed. The app uses trunkdb only through its public API; a missing capability is a change to trunkdb, not a workaround here.</p>
   <h3>Values cross as text</h3>
   <p>JavaScript would lose some trunkdb values: integers beyond 2⁵³, the difference between <code>2</code> and <code>2.0</code>, NaN, binary data. So nothing crosses from Rust to the frontend as a parsed value. Documents travel as JSON text, which the frontend shows and edits but never parses, and the editor gives back exactly the text it was given.</p>
@@ -43,5 +49,10 @@ const repo = 'https://github.com/u-schmidt/trunkdb-admin';
   <p>A page of the list, its total and its groups are each read in one snapshot, so the count and the rows shown always belong together. Before an open for editing would raise a file's format, the app asks and offers to open it read-only instead, because an older trunkdb could not read the file afterwards.</p>
 
   <h2>Status</h2>
-  <p>Version 0.1, made and tested on macOS, with trunkdb 0.43 built in. It isn't signed or notarized, so it is built from source. Its UI tests run with <a href="/projects/groundwork-th/">GroundworkTH</a>; the native dialogs, the menu and quitting are tried by hand. Known limits: a file another program has open for writing opens here read-only, and Windows and Linux may build but aren't tried.</p>
+  <p>Version 0.2, made and tested on macOS, with trunkdb 0.43 built in. It isn't signed or notarized, so it is built from source. Its UI tests run with <a href="/projects/groundwork-th/">GroundworkTH</a>; the native dialogs, the menu and quitting are tried by AI testing. Known limits: a file another program has open for writing opens here read-only, and Windows and Linux may build but aren't tried.</p>
+
+  <Fragment slot="learned">
+    <h2>Where it's heading</h2>
+    <p>TrunkDB Admin follows trunkdb with its feature set. You can use TrunkDB Admin as an example of how to interact with trunkdb, but be aware that not every feature of trunkdb is covered by this tool.</p>
+  </Fragment>
 </Project>

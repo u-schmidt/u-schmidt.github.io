@@ -1,10 +1,14 @@
 ---
+import GroundworkMark from './GroundworkMark.astro';
+import EidolonMark from './EidolonMark.astro';
+import TrunkdbAdminMark from './TrunkdbAdminMark.astro';
+import TrunkdbMark from './TrunkdbMark.astro';
 import { projects } from '../data/projects';
 ---
 <div class="ext">
   {projects.map((p) => (
     <a class="item" href={p.href}>
-      <div class="ico" style={`background:${p.color}`} aria-hidden="true">{p.short}</div>
+      {p.logo === 'trunkdb' ? <div class="ico logo" aria-hidden="true"><TrunkdbMark /></div> : p.logo === 'trunkdb-admin' ? <div class="ico logo" aria-hidden="true"><TrunkdbAdminMark /></div> : p.logo === 'groundwork-th' ? <div class="ico logo" aria-hidden="true"><GroundworkMark /></div> : p.logo === 'eidolon' ? <div class="ico logo" aria-hidden="true"><EidolonMark /></div> : <div class="ico" style={`background:${p.color}`} aria-hidden="true">{p.short}</div>}
       <div>
         <h3>{p.name}</h3>
         <p>{p.summary}</p>

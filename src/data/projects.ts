@@ -6,6 +6,8 @@ export interface Project {
   tags: string[];
   href: string;
   repo: string;
+  /** a real logo instead of the letter tile */
+  logo?: 'trunkdb' | 'trunkdb-admin' | 'groundwork-th' | 'eidolon';
 }
 
 export const projects: Project[] = [
@@ -14,20 +16,22 @@ export const projects: Project[] = [
     short: 'tdb',
     color: '#b7410e',
     summary:
-      'An embedded document database in Rust. One file, no server, no schema. Every step written down as a spec with its reasons and measurements.',
+      'An embedded document database in Rust. No server, no schema: open a database, get collections of typed documents. Every step written down as a spec with its reasons and measurements.',
     tags: ['rust', 'database', 'embedded'],
     href: '/projects/trunkdb/',
     repo: 'https://github.com/u-schmidt/trunkdb',
+    logo: 'trunkdb',
   },
   {
     name: 'TrunkDB Admin',
     short: 'adm',
     color: '#0e7c86',
     summary:
-      'A desktop app to look into trunkdb files without writing Rust: browse, filter, group and see how each query ran.',
+      'A desktop app to look into trunkdb databases without writing Rust: browse, filter, group and see how each query ran.',
     tags: ['tauri', 'react', 'typescript'],
     href: '/projects/trunkdb-admin/',
     repo: 'https://github.com/u-schmidt/trunkdb-admin',
+    logo: 'trunkdb-admin',
   },
   {
     name: 'GroundworkTH',
@@ -38,6 +42,7 @@ export const projects: Project[] = [
     tags: ['testing', 'llm', 'macos'],
     href: '/projects/groundwork-th/',
     repo: 'https://github.com/u-schmidt/groundwork-th',
+    logo: 'groundwork-th',
   },
   {
     name: 'eidolon',
@@ -48,5 +53,6 @@ export const projects: Project[] = [
     tags: ['python', 'ai agents'],
     href: '/projects/eidolon/',
     repo: 'https://github.com/u-schmidt/eidolon',
+    logo: 'eidolon',
   },
 ];

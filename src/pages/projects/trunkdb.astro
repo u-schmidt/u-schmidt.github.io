@@ -22,17 +22,37 @@ let db = Database::open("app.trunkdb")?;
 let users = db.collection::<User>("users");
 users.ensure_index(["team", "age"])?;
 
-let id = users.insert(User { id: None, name: "Ada".into(), team: "core".into(), age: 36 })?;
-let youngest = users.find(Filter::new().eq("team", "core").sort_asc("age").limit(5))?;
-let same: Filter = r#"team = "core" order by age limit 5"#.parse()?;`;
+let id = users.insert(User {
+    id: None,
+    name: "Ada".into(),
+    team: "core".into(),
+    age: 36,
+})?;
 
-const cli = `trunkdb info app.trunkdb                # format, pages and sizes, collections, indexes
+let youngest = users.find(
+    Filter::new()
+        .eq("team", "core")
+        .sort_asc("age")
+        .limit(5),
+)?;
+
+let same: Filter =
+    r#"team = "core" order by age limit 5"#.parse()?;`;
+
+const cli = `# format, pages and sizes, collections, indexes
+trunkdb info app.trunkdb
+
+# the plan, index reads, counts
 trunkdb find app.trunkdb users 'age >= 30' --explain
-                                        # the plan, index reads, counts
-trunkdb fields app.trunkdb users        # every path, in how many documents, as which types
+
+# every path, in how many documents, as which types
+trunkdb fields app.trunkdb users
+
+# what the running app commits, as it happens
 trunkdb watch app.trunkdb users 'team = "ops"'
-                                        # what the running app commits, as it happens
-trunkdb check app.trunkdb               # consistency check
+
+# consistency check, then rebuild into as few pages as needed
+trunkdb check app.trunkdb
 trunkdb compact app.trunkdb`;
 ---
 <Project
@@ -50,28 +70,24 @@ trunkdb compact app.trunkdb`;
     { label: 'Roadmap', href: `${repo}/blob/main/ROADMAP.md` },
   ]}
 >
-  <h2>Why it exists</h2>
-  <p>In .NET there is <a href="https://www.litedb.org/">LiteDB</a>: one file, no server, you hand it an object and get it back later. Rust had nothing quite like it. SQLite is everywhere, but its data is rows, and documents in it mean a schema, a mapping and joins.</p>
-  <p>trunkdb started as a way to get that easy embedded document store outside .NET, and to learn how a database is built, from the page layer up. It fits where SQLite would, but the data is documents: desktop and command-line apps, local caches, tools, small services, test data.</p>
-
   <h2>What it does</h2>
-  <p>Open a file, get collections of documents. Any type serde can handle is a document, or an untyped <code>Document</code> when the shape isn't known.</p>
+  <p>Open a database, get a collection, start inserting and retrieving documents. Any type serde can handle becomes a document, or an untyped <code>Document</code> when the shape isn't known or specified. It fits where SQLite would, but the data is documents: desktop and command-line apps, local caches, tools, small services, test data.</p>
   <Code code={example} lang="rust" themes={themes} defaultColor={false} />
   <ul>
     <li><b>Queries</b> in code or as text, with sort, skip and limit, parameters, projection, and aggregates by group.</li>
     <li><b>Secondary indexes:</b> unique, compound, sparse, on nested paths and on array elements.</li>
     <li><b>Atomic batches</b> across collections, crash-safe through a write-ahead log, with preconditions checked at commit.</li>
     <li><b>Live queries</b> that report what comes to match a filter and what leaves it, and live aggregates over a window of time.</li>
-    <li><b>Readers in other processes</b> beside the one that writes, so an admin tool or an AI agent can look into the file while the app runs.</li>
+    <li><b>Readers in other processes</b> beside the one that writes, so an admin tool or an AI agent can look into the file while an app runs.</li>
   </ul>
-  <p>The same file from the command line:</p>
+  <p>The same database from the command line:</p>
   <Code code={cli} lang="sh" themes={themes} defaultColor={false} />
 
   <h2>Three decisions</h2>
   <h3>Every step is a numbered spec section</h3>
-  <p>Before a change is made, it gets its own section in <a href={`${repo}/blob/main/spec/README.md`}>spec/</a>: what it is for, the options, why this one, and the measurements before and after. There are more than two hundred of them now. The roadmap and changelog only point to the sections, so the reasoning lives in one place, and a part I come back to months later explains itself.</p>
+  <p>Before a change is made, it gets its own section in <a href={`${repo}/blob/main/spec/README.md`}>spec/</a>: what it is for, the options, why this one, and sometimes the measurements before and after. There are more than two hundred of them now. The roadmap and changelog only point to the sections, so the reasoning lives in one place, and a part I come back to months later explains itself.</p>
   <h3>One writer, and a planner you can follow</h3>
-  <p>One process writes; readers run in parallel beside it, in the same process or others, each with a snapshot that stays consistent. Several writers at once are out of scope on purpose. The query planner follows fixed rules instead of a cost model, and <code>explain</code> says which rule it took, what it read, and what the plans it passed over would have read. Predictable beats clever here.</p>
+  <p>One process writes; readers run in parallel beside it, in the same process or others, each with a snapshot that stays consistent. Several writers at once are out of scope on purpose. The query planner follows fixed rules instead of a dynamic cost model, and <code>explain</code> says which rule it took, what it read, and what the plans it passed over would have read. Predictable beats clever here.</p>
   <h3>Measured against the others</h3>
   <p>A benchmark runs one document workload against trunkdb, SQLite, redb and sled, with the same indexes, durable commits everywhere, and the same answers checked across all four. 100,000 documents on an M1 Pro, trunkdb 0.40:</p>
   <table>
@@ -87,6 +103,14 @@ trunkdb compact app.trunkdb`;
   <p>Reads through an index are level with the others or ahead, and the file is the smallest. Compaction is still behind. The full table and why each number is what it is are in <a href={`${repo}/blob/main/DESIGN.md`}>DESIGN.md</a>.</p>
 
   <h2>Status</h2>
-  <p>Version 0.43, used from git; not on crates.io yet. It stays below 1.0, and the API and file format are kept stable by practice: each release says what breaks and how to move up, and export and import move a file between formats. Next on the roadmap are groups by date and time units and a database that can describe itself.</p>
-  <p>Around it: the command line, bindings for Python, C and C#, an <a href={`${repo}/blob/main/skills/trunkdb/SKILL.md`}>Agent Skill</a> that teaches AI agents to inspect a file safely, and <a href="/projects/trunkdb-admin/">TrunkDB Admin</a>, a desktop app to look into a file without code.</p>
+  <p>Version 0.43, used from git; not on crates.io yet. It stays below 1.0, and the API and file format are kept stable by practice: each release says what breaks and how to move up, and export and import move a file between formats.</p>
+  <p>Around it: the command line, bindings for Python, C and C#, an <a href={`${repo}/blob/main/skills/trunkdb/SKILL.md`}>Agent Skill</a> that helps AI agents to inspect a file safely, and <a href="/projects/trunkdb-admin/">TrunkDB Admin</a>, a desktop app to look into a trunkdb database without any code.</p>
+
+  <Fragment slot="learned">
+    <h2>In use today</h2>
+    <p>It started as a way to get the easy embedded document store of <a href="https://www.litedb.org/">LiteDB</a> outside .NET, and to learn how a database is built, from the page layer up.</p>
+    <p>Since then it has become the standard data storage for my projects. The last big feature sets were built around live queries and a more compact way of storing field names and index keys to shrink database sizes.</p>
+    <p>For upcoming features, have a look at the <a href={`${repo}/blob/main/ROADMAP.md`}>roadmap</a>.</p>
+    <p>Feel free to contact me for feature requests, discussions or collaborations.</p>
+  </Fragment>
 </Project>
