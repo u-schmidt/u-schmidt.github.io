@@ -91,7 +91,7 @@ trunkdb compact app.trunkdb`;
   <h3>Measured against the others</h3>
   <p>A benchmark runs one document workload against trunkdb, SQLite, redb and sled, with the same indexes, durable commits everywhere, and the same answers checked across all four. 100,000 documents on an M1 Pro, trunkdb 0.40:</p>
   <table>
-    <thead><tr><th></th><th>trunkdb</th><th>SQLite</th><th>redb</th><th>sled</th></tr></thead>
+    <thead><tr><th><span class="sr-only">Operation</span></th><th>trunkdb</th><th>SQLite</th><th>redb</th><th>sled</th></tr></thead>
     <tbody>
       <tr><td>get by id</td><td>2–4 µs</td><td>18 µs</td><td>3.5 µs</td><td>3.2 µs</td></tr>
       <tr><td>1000 documents by index</td><td>0.89 ms</td><td>1.8 ms</td><td>1.1 ms</td><td>2.0 ms</td></tr>

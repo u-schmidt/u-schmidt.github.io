@@ -1,7 +1,7 @@
 ---
 title: "Why I'm building my own database (and who writes the code)"
 description: "Every developer dreams of writing their own database. I finally did. Well, sort of."
-date: 2026-12-01
+date: 2026-11-29
 tags: [rust, databases]
 draft: false
 invite:

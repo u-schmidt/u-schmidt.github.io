@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://u-schmidt.github.io',
+  site: 'https://udoschmidt.dev',
   trailingSlash: 'ignore',
   integrations: [
     sitemap({

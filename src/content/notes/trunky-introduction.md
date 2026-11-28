@@ -6,13 +6,13 @@ tags: [ai, rag, chat, electron, experimental]
 summary: Trunky is an experimental desktop app built with Electron, React, and TypeScript to explore AI-powered chat and workspace workflows. It connects a local OpenAI-compatible host to provide chat completions and embeddings, organizes conversations, and stores workspace data in SQLite, with tools for semantic search, workspace inspection, and prompt orchestration.
 ---
 
-One of the easiest and most convenient ways to learn new technologies is to use them. Everything AI-related is full of buzzwords: from RAG-Systems over Agentic Memory to Classification Heads and Embeddings - it is hard to get an overview and even harder to stay up to date. 
+One of the easiest and most convenient ways to learn new technologies is to use them. Everything AI-related is full of buzzwords: from RAG systems via agentic memory to classification heads and embeddings - it is hard to get an overview and even harder to stay up to date. 
 
 So that's why I started this side project: to become more familiar with all that and learn how to build modern, AI-oriented applications. And I would like to share my journey with you.
 
 ## Introducing Trunky
 
-I want to introduce you to Trunky - a learning-first AI project built with Electron, React, and TypeScript. It is a playground for experimenting with large language models, tool orchestration, workspace memory, and prompt engineering. You can find the source code of Trunky at GitHub: https://github.com/u-schmidt/trunky.
+I want to introduce you to Trunky - a learning-first AI project built with Electron, React, and TypeScript. It is a playground for experimenting with large language models, tool orchestration, workspace memory, and prompt engineering.
 
 In this first article, I want to explain what Trunky is and how its architecture is shaped around AI technologies. I explain the key decisions I made and how they affect the project as it grows, the obstacles I ran into, and how to avoid them when starting an AI-centric app like Trunky again.
 
@@ -24,7 +24,7 @@ Trunky’s purpose is not to be a mature application. Its purpose is to:
 - demonstrate workspace memory and retrieval patterns
 - experiment with prompt engineering in a real desktop app
 - provide a personal lab for comparing providers and building AI workflows
-- a case study on how even small, locally hosted AI models can be used to build apps that would not have been possible a few years ago
+- serve as a case study on how even small, locally hosted AI models can be used to build apps that would not have been possible a few years ago
 
 If you're interested in how to design an intelligent desktop assistant, Trunky might be a useful case study.
 
@@ -63,7 +63,7 @@ In Trunky, you can always check what information it has in its workspace storage
 
 Here, you can not only see what is currently in your workspace, but also manually change, outdate, or restore a past version.
 
-I will tell more about tools and workspace integration togehter with chat orchestration in a follow up article. 
+I will tell more about tools and workspace integration together with chat orchestration in a follow-up article. 
 
 **Workspace Page**
 The management page for all workspace-related stuff. Here you create and manage your workspaces. Each workspace is independent of the others. You can import knowledge before or while you are working with the AI model.
@@ -82,7 +82,7 @@ Here you configure your application. You set up the basic connection to the mode
 I decided not to focus on model infrastructure aspects by including model loading/management in the Trunky application. Instead, I wanted to focus on consuming AI services while still using a local model. Therefore, I chose LM Studio for hosting as it allowed me to easily switch between models and try different settings within an easy-to-use graphical UI.
 
 **Choosing a Model**
-When choosing a model, you have a wide variety of options. Which is best depends on many factors, but for my locally hosted model, the most important factor is:
+When choosing a model, you have a wide variety of options. Which is best depends on many factors, but for my locally hosted model, the most important factors are:
 
 - memory requirements
 - the basic intelligence
@@ -95,7 +95,7 @@ Keep in mind that a larger token window will also increase the model's RAM consu
 When it came to model capabilities, I tried different freely available models and chose the `Hermes3-llama3.1-8B` for development and testing. It is specifically trained for tool usage and instruction-following, which is necessary for Trunky's core features. And it already felt less *chatty* than other models trained for general user interaction. In later experiments, I also switched to `Qwen3.5-9B`, which feels different, less strict, and more creative even when using tools.
 
 **Technology Stack**
-When it comes to AI development, Python is the best choice for a programming language. Given the lack of good UI frameworks for Python (my opinion) and the fact that I would rather not host the model in my application, I decided against Python. I gave Electron, React, and TypeScript a try. That said, if you just start and want to try out something fast without building a whole application around, Python is still the way to go for most cases.
+When it comes to AI development, Python is the best choice for a programming language. Given the lack of good UI frameworks for Python (my opinion) and the fact that I would rather not host the model in my application, I decided against Python. I gave Electron, React, and TypeScript a try. That said, if you are just starting and want to try out something fast without building a whole application around it, Python is still the way to go for most cases.
 
 **AI Tool Usage**
 For that *agentic feeling* I wanted to achieve, where the application develops and follows a task across multiple execution steps, tool usage by the AI model was a necessity. When the project first started, tool selection was considered highly dynamic and extensible. While this is still a goal, the focus has shifted away from that flexibility. At this point, Trunky comes with a set of six built-in tools that allow workspace interaction only, keeping it focused on its main purpose.
@@ -104,7 +104,7 @@ For that *agentic feeling* I wanted to achieve, where the application develops a
 This feature was not planned when Trunky started, as it introduces a whole new use case for AI into the project. Conventional search approaches did not yield the results I wanted or needed, so semantic search was introduced based on embeddings generated by the `text-embedding-bge-m3` embedding model. With its help, an embedding is created for every workspace entry as soon as it is stored and kept updated when the entry's content changes. The AI benefits from semantic search, allowing it to retrieve information without relying on exact-match terms.
 
 **Workspace Memory**
-Dividing knowledge entries into isolated workspaces instead of handling a global knowledge base not only makes tests much easier but also gives Trunky more flexibility and its use cases. Conversations are tied to a workspace and share their knowledge. That design enables me to determine which information is retrieved directly from chat history and which must be retrieved from the knowledge store without having to reset the application multiple times during testing. It also allows workspace-specific prompts, which can help control AI behavior without rebuilding the entire system prompt.
+Dividing knowledge entries into isolated workspaces instead of handling a global knowledge base not only makes tests much easier but also gives Trunky more flexibility in its use cases. Conversations are tied to a workspace and share their knowledge. That design enables me to determine which information is retrieved directly from chat history and which must be retrieved from the knowledge store without having to reset the application multiple times during testing. It also allows workspace-specific prompts, which can help control AI behavior without rebuilding the entire system prompt.
 
 ## So What Is Inside?
 
@@ -246,7 +246,7 @@ The layer supports backend capabilities such as:
 - `retrieveInformation` for information about a specific subject/entry
 - `searchSemanticInformation` for a broader, more flexible search
 - `updateInformation` to update existing or insert new information
-- `forgetInformation` to invalidate a specific information (soft delete)
+- `forgetInformation` to invalidate a specific piece of information (soft delete)
 - `restoreInformation` to restore information that has been (soft) deleted before
 
 That is the memory layer that makes Trunky more than a generic chat UI.
@@ -287,7 +287,7 @@ This is the most AI-focused architectural decision in Trunky.
 
 The UI is still an important part of Trunky.
 
-`App.tsx`, `ChatPage.tsx`, and `WorkspacePage.tsx` provide together with the pages they allow to navigate between:
+`App.tsx`, `ChatPage.tsx` and `WorkspacePage.tsx`, together with the pages they navigate between, provide:
 
 - the chat interface
 - workspace management controls
@@ -300,13 +300,11 @@ The frontend is best described as the runtime shell for the backend AI architect
 
 Trunky is a learning-first AI desktop project that explores how modern applications can combine local model experimentation, tool-enabled workflows, and workspace memory. This first article in this series described the motivation behind the project, the core architecture, and the key decisions that shaped the proof-of-concept implementation—from using model adapters and semantic search to choosing Electron, React, and TypeScript for the UI.
 
-The goal is a practical exploration of how an AI assistant can behave more like a knowledge-aware workspace companion than a plain chatbot. As Trunky evolves, it should become better at remembering relevant information, using tools intentionally, and retrieving structured knowledge from a shared workspace.
-
-You can find the source code of Trunky at GitHub: https://github.com/u-schmidt/trunky
+The goal is a practical exploration of how an AI assistant can behave more like a knowledge-aware workspace companion than a plain chatbot. As Trunky evolves, it should become better at remembering relevant information, using tools intentionally, and retrieving structured knowledge from a shared workspace. Trunky's code isn't public yet.
 
 ## What’s Next
 
-In future articles, I will dive deeper into the following features of Trunky and explain their concept, the ideas behind, and how they have been built:
+In future articles, I will dive deeper into the following features of Trunky and explain their concept, the ideas behind them, and how they have been built:
 
 - Workspace memory and semantic search
 - Prompt engineering and tool orchestration

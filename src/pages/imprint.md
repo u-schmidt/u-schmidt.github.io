@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Page.astro
 title: Imprint
-description: Imprint / Impressum of u-schmidt.github.io.
+description: Imprint / Impressum of udoschmidt.dev.
 ---
 
 

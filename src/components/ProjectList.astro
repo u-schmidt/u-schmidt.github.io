@@ -4,13 +4,17 @@ import EidolonMark from './EidolonMark.astro';
 import TrunkdbAdminMark from './TrunkdbAdminMark.astro';
 import TrunkdbMark from './TrunkdbMark.astro';
 import { projects } from '../data/projects';
+
+// 2 where the list follows the page's h1 directly, 3 under a section's h2.
+const { level = 3 } = Astro.props as { level?: 2 | 3 };
+const H = level === 2 ? 'h2' : 'h3';
 ---
 <div class="ext">
   {projects.map((p) => (
     <a class="item" href={p.href}>
       {p.logo === 'trunkdb' ? <div class="ico logo" aria-hidden="true"><TrunkdbMark /></div> : p.logo === 'trunkdb-admin' ? <div class="ico logo" aria-hidden="true"><TrunkdbAdminMark /></div> : p.logo === 'groundwork-th' ? <div class="ico logo" aria-hidden="true"><GroundworkMark /></div> : p.logo === 'eidolon' ? <div class="ico logo" aria-hidden="true"><EidolonMark /></div> : <div class="ico" style={`background:${p.color}`} aria-hidden="true">{p.short}</div>}
       <div>
-        <h3>{p.name}</h3>
+        <H>{p.name}</H>
         <p>{p.summary}</p>
         <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
       </div>

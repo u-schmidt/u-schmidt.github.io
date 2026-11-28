@@ -31,10 +31,17 @@ const after = `{
   ]
 }`;
 
-const run = `groundwork run                    # all tests, as one run
-groundwork run filter-by-city     # just this one
+const run = `# all tests, as one run
+groundwork run
+
+# just this one
+groundwork run filter-by-city
+
+# one suite
 groundwork run --suite smoke
-groundwork dashboard              # record, run and review at http://127.0.0.1:4500`;
+
+# record, run and review at http://127.0.0.1:4500
+groundwork dashboard`;
 ---
 <Project
   name="GroundworkTH"

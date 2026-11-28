@@ -7,15 +7,37 @@ const themes = { light: 'light-plus', dark: 'dark-plus' } as const;
 const repo = 'https://github.com/u-schmidt/eidolon';
 
 const flow = `user message
-  1. topic detection        CONTINUE or NEW_TOPIC:<label>      before the answer
-  2. embedding + retrieval  facts, related topics, fragments
-  3. the agent answers      with that memory in its context
-  4. extraction             essence, facts, surprises, feelings after the answer
-  5. on topic close         summary, tags, recurring-topic clusters
-  6. every N turns          facts consolidation`;
 
-const diff = `{"upserts": [{"category": "work", "key": "employer", "value": "Acme Corp", "importance": "high"}],
- "deletes": [{"category": "routine", "key": "old_gym"}]}`;
+before the answer
+  1. topic detection
+     CONTINUE or NEW_TOPIC:<label>
+  2. embedding + retrieval
+     facts, related topics, fragments
+
+  3. the agent answers
+     with that memory in its context
+
+after the answer
+  4. extraction
+     essence, facts, surprises, feelings
+  5. on topic close
+     summary, tags, recurring-topic clusters
+  6. every N turns
+     facts consolidation`;
+
+const diff = `{
+  "upserts": [
+    {
+      "category": "work",
+      "key": "employer",
+      "value": "Acme Corp",
+      "importance": "high"
+    }
+  ],
+  "deletes": [
+    { "category": "routine", "key": "old_gym" }
+  ]
+}`;
 ---
 <Project
   name="eidolon"
@@ -29,11 +51,26 @@ const diff = `{"upserts": [{"category": "work", "key": "employer", "value": "Acm
     { label: 'Roadmap', href: `${repo}/blob/main/ROADMAP.md` },
   ]}
 >
-  <h2>Why it exists</h2>
-  <p>An AI agent forgets everything once a conversation is out of its context window, and keeping whole transcripts is neither useful nor how people remember. eidolon is a topic memory system for AI agents. It models how people actually remember: not a perfect database, but something associative and "human enough".</p>
+  <h2>The problem</h2>
+  <p>At its core any conversation with an AI is stateless. The model does not remember who you are or what you talked about seconds ago. To even know about the ongoing conversation, the whole message history has to be sent again, filling up the context window of the model. And like with a human, not only is the context window of any model finite, its attention is limited too.</p>
+  <p>There are multiple challenges in building an agentic memory:</p>
+  <ul>
+    <li>It must be decided which memories are worth keeping.</li>
+    <li>Memories have to be saved in a way they can be searched and found.</li>
+    <li>When a message is sent to the model, memories must be chosen that should be given along with the request.</li>
+  </ul>
 
-  <h2>What it does</h2>
-  <p>It segments conversations into topics, extracts the essence of each instead of the transcript, and finds related memories again by meaning, tags, people and time. Memory has three layers:</p>
+  <h2>The field</h2>
+  <p>These problems are well known and have been tackled in many different ways: from simple conversation summaries to complex memory providers. But the pattern used for agent harnesses like Hermes Agent, OpenClaw or even DeepSeek Harness is strikingly similar:</p>
+  <ol>
+    <li>A user message is prepared to be sent and given by the harness to the memory provider.</li>
+    <li>The memory provider searches for relevant information and returns it to the harness.</li>
+    <li>The harness sends the message together with the information from the memory provider to the AI model.</li>
+    <li>The model's answer is given to the memory provider, together with its original user request. The memory provider then analyzes the whole turn and decides what information it wants to save for later use.</li>
+  </ol>
+
+  <h2>The idea behind eidolon</h2>
+  <p>Eidolon wants to mimic human memories. Therefore, it segments conversations into topics, extracts the essence of each instead of the transcript, and finds related memories again by meaning, tags, people and time. Memory in eidolon has three layers:</p>
   <ul>
     <li><b>Facts:</b> a small, curated profile of durable facts about a person: name, location, relationships, work, stable preferences.</li>
     <li><b>Topics:</b> episodic conversation segments with summaries, tags and embeddings.</li>
@@ -43,9 +80,9 @@ const diff = `{"upserts": [{"category": "work", "key": "employer", "value": "Acm
   <Code code={flow} lang="plaintext" themes={themes} defaultColor={false} />
   <p>The agent also gets four tools: search its memory, look inside a past topic or a recurring-topic cluster, and correct one fact when the user says it is wrong. A read-only dashboard shows each turn's request again, browses topics, facts, fragments and clusters, and reports on retrieval quality and topic lifecycle.</p>
 
-  <h2>Three decisions</h2>
+  <h2>About its internal architecture</h2>
   <h3>Core and adapter are separate</h3>
-  <p>The core library is standalone and stateless; storage, the language model and the embedder are swappable through configuration. The first adapter plugs eidolon into the Hermes agent as its memory provider, and the core runs either in-process or as its own HTTP service, so another platform only needs a thin client. The core never imports an adapter, only the other way round.</p>
+  <p>The core library is standalone and stateless; storage, the language model and the embedder are swappable through configuration. The first adapter plugs eidolon into Hermes Agent as its memory provider, and the core runs either in-process or as its own HTTP service, so another platform only needs a thin client. The core never imports an adapter, only the other way round.</p>
   <h3>Facts are reconciled, not appended</h3>
   <p>Every fact-shaped statement is stored and searchable, but the profile itself is updated in a periodic pass: every 20 turns, the model sees the whole current profile plus what was learned since, and answers with a diff, only what changed:</p>
   <Code code={diff} lang="json" themes={themes} defaultColor={false} />
@@ -53,14 +90,8 @@ const diff = `{"upserts": [{"category": "work", "key": "employer", "value": "Acm
   <h3>Reliability decided the storage</h3>
   <p>SQLite is the default and fine for trying it out. Postgres with pgvector was planned for scale, but shipped for reliability: SQLite's file locking did not hold up over a Docker Desktop bind mount, which cost a real deployment a corrupted write-ahead log within a few days. Postgres doesn't have that failure class, and its native vector index replaced two search paths with one. Before that, an optional sqlite-vec index made retrieval roughly 56 times faster at 60,000 items, with the same quality scores on the eval harness.</p>
 
-  <h2>Status</h2>
-  <p>Phase 1 is complete: the core library, providers, configuration, a standalone CLI, the Hermes adapter, debug tracing and facts consolidation. Phase 2 is in progress, with an eval harness that runs scripted conversations against real models, recurring-topic clustering, the Postgres backend, the HTTP service and the dashboard done; topic detection and fact consolidation are being reviewed. Phase 3 plans a mode that runs beside another memory provider, an adapter for another agent platform, and production deployment guidance.</p>
-  {/* TODO(Udo): your closing section, with its own heading (a suggestion is filled in). To use it: delete the next line and the closing comment line after the Fragment, then write your text, one p element per paragraph. */}
-  {/*
   <Fragment slot="learned">
-    <h2>Where this is going</h2>
-    <p>Your first paragraph.</p>
-    <p>Your second paragraph.</p>
+    <h2>Status</h2>
+    <p>Phase 1 is complete: the core library, providers, configuration, a standalone CLI, the Hermes adapter, debug tracing and facts consolidation. Phase 2 is in progress, with an eval harness that runs scripted conversations against real models, recurring-topic clustering, the Postgres backend, the HTTP service and the dashboard done; topic detection and fact consolidation are being reviewed. Phase 3 plans a mode that runs beside another memory provider, an adapter for another agent platform, and production deployment guidance.</p>
   </Fragment>
-  */}
 </Project>
