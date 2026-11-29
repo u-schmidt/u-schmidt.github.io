@@ -40,7 +40,7 @@ const latest = (await getNotes()).slice(0, 3);
   <section class="block" id="notes" aria-labelledby="notes-h">
     <div class="wrap">
       <h2 id="notes-h">Notes</h2>
-      <p class="sub">What I learn while building, roughly once a month.</p>
+      <p class="sub">On building software, and on things beyond it.</p>
       <div class="posts">
         {latest.map((note) => <NoteRow note={note} />)}
       </div>

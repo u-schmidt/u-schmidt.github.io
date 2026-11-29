@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   );
   return rss({
     title: 'Udo Schmidt · Notes',
-    description: 'What I learn while building, roughly once a month.',
+    description: 'On building software, and on things beyond it.',
     site: context.site ?? SITE.github,
     items: notes.map((n) => ({
       title: n.data.title,
