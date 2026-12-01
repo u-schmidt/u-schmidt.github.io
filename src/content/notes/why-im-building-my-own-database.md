@@ -53,4 +53,18 @@ let users = db.collection::<User>("users");
 let id = users.insert(ada)?;
 ```
 
-And behind those few lines sit a page layer, a write-ahead log so a crash never leaves a broken file, indexes on nested fields and array elements, and a (static) query planner for deterministic execution plans that can be explained, and hinted to fit the needs of your data. Most recently, I introduced some basic live-query features to trunkdb. Other features have been deliberately left out. You can follow the whole decision process in the [documented specs](https://github.com/u-schmidt/trunkdb/blob/HEAD/spec/README.md), and the current feature set as well as future plans in the [changelog](https://github.com/u-schmidt/trunkdb/blob/HEAD/CHANGELOG.md) and [roadmap](https://github.com/u-schmidt/trunkdb/blob/HEAD/ROADMAP.md).
+And behind those few lines sit a page layer, a write-ahead log so a crash never leaves a broken file, indexes on nested fields and array elements, and a (static) query planner for deterministic execution plans that can be explained, and hinted to fit the needs of your data.
+
+That is still the goal today: an embedded document database I understand down to the last byte, that I trust with my own data, and that stays small enough to keep it that way. It's not meant to compete with SQLite.
+
+Most recently, I added basic live queries, and I tried to reduce file sizes for collections with many small documents by storing field names once in a shared dictionary instead of in every single document.
+
+Other features have been deliberately left out: encryption, joins and multiple concurrent writers. None of them has mattered for an embedded database in my projects so far, and each would make the core noticeably more complex. So for now, development focuses on stability, and bigger features only come in when a real project needs them.
+
+That said, there are a few topics that sit in my mind and I keep coming back to as I am curious about and will be investigating further:
+
+- **Repairs.** A trunkdb file should never get corrupted. Still, I want to know which kinds of damage can occur anyway, and how much data can be recovered, for example by rebuilding a broken index.
+- **An operation-based WAL.** Today the write-ahead log stores whole pages. There's a longer story behind why, and I'm not done with it yet. It will probably get a note of its own.
+- **External data indexes.** Building and storing only the index, for data that lives outside the database file. I know it's probably a dead end, but I have some projects and ideas where such a thing would come in handy.
+
+Have you ever had to repair a corrupted database file, or decided against a page-based WAL? I'd love to hear about it. The whole decision process is in the [documented specs](https://github.com/u-schmidt/trunkdb/blob/HEAD/spec/README.md), and the current feature set as well as future plans are in the [changelog](https://github.com/u-schmidt/trunkdb/blob/HEAD/CHANGELOG.md) and [roadmap](https://github.com/u-schmidt/trunkdb/blob/HEAD/ROADMAP.md).
