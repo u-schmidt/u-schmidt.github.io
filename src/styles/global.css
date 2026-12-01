@@ -202,6 +202,29 @@ pre.mermaid { text-align: center; }
 pre.mermaid:not([data-processed]) { color: var(--mute); text-align: left; }
 pre.mermaid svg { max-width: 100%; height: auto; }
 
+/* figures in notes: inline SVG drawn with the site tokens; --fig is the note's accent (project colour) */
+.prose figure { margin: 8px 0 28px; width: var(--wide); position: relative; left: 50%; transform: translateX(-50%); }
+.fig { --fig: var(--acc); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 8px; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig svg.tall { display: none; max-width: 360px; margin: 0 auto; }
+@media (max-width: 600px) { .fig svg.wide { display: none; } .fig svg.tall { display: block; } }
+.fig text { font-family: var(--mono); font-size: 12.5px; fill: var(--mute); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.fig text.ink { fill: var(--ink); }
+.fig text.acc { fill: var(--fig); }
+.fig text.b { font-weight: 600; }
+.fig .lane { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.fig .tick { stroke: var(--line); stroke-width: 1; }
+.fig .axis { stroke: var(--line); stroke-width: 1.5; }
+.fig .nd { fill: var(--bg); stroke: var(--mute); stroke-width: 1.5; }
+.fig .nd.now { fill: var(--fig); stroke: var(--fig); }
+.fig .box { fill: var(--bg); stroke: var(--mute); stroke-width: 1.5; }
+.fig .box.off { stroke: var(--line); stroke-dasharray: 4 4; }
+.fig .box.file { fill: var(--side); }
+.fig .flow { stroke: var(--fig); stroke-width: 2; }
+.fig .stop { fill: var(--fig); }
+.prose figcaption { font-size: 14px; color: var(--mute); margin-top: 8px; }
+.prose figcaption b { font: 600 12.5px var(--mono); color: var(--ink); margin-right: 6px; }
+
 /* shiki dual themes (light-plus / dark-plus) */
 .astro-code { background-color: var(--side) !important; }
 .astro-code, .astro-code span { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
@@ -260,3 +283,8 @@ dialog.lightbox img { max-width: calc(100vw - 32px); max-height: calc(100vh - 32
 .toc a { color: var(--ink); }
 .toc a:hover { color: var(--acc); }
 .prose h2, .prose h3 { scroll-margin-top: 60px; }
+
+/* a code block in a note framed like the editor on the home page: one tab, a path, line numbers, a grey line below */
+.prose .snippet { margin: 8px 0 24px; }
+.snippet .tab { display: inline-block; font: 13px var(--mono); color: var(--ink); background: var(--bg); border-right: 1px solid var(--line); border-top: 2px solid var(--acc); padding: 8px 16px 10px; white-space: nowrap; }
+.prose .snippet pre.lines { height: auto; margin: 0; border: 0; border-radius: 0; background: var(--bg); padding: 14px 0; }
