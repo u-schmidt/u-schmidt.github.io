@@ -288,3 +288,30 @@ dialog.lightbox img { max-width: calc(100vw - 32px); max-height: calc(100vh - 32
 .prose .snippet { margin: 8px 0 24px; }
 .snippet .tab { display: inline-block; font: 13px var(--mono); color: var(--ink); background: var(--bg); border-right: 1px solid var(--line); border-top: 2px solid var(--acc); padding: 8px 16px 10px; white-space: nowrap; }
 .prose .snippet pre.lines { height: auto; margin: 0; border: 0; border-radius: 0; background: var(--bg); padding: 14px 0; }
+
+/* phones: only small layout corrections, the desktop layout above stays untouched */
+@media (max-width: 640px) {
+  /* title bar: name and nav share one row down to 360px, like on the desktop */
+  .top { gap: 0 12px; }
+  header nav a { padding: 11px 5px; }
+  /* lists: the text lines up with the section headings; the hover area keeps its padding */
+  .ext, .posts { margin-inline: -12px; }
+  .year { margin-left: 0; }
+  .more { padding-left: 0; }
+  /* code: a little smaller, so more of each line fits before it scrolls */
+  pre.lines, .prose pre, pre.snip { font-size: 12.5px; }
+  .editor pre.lines { height: calc(13 * 1.7 * 12.5px + 28px + 12px); }
+  .tabs button { padding: 10px 12px; }
+  /* tables: a number stays on one line with its unit */
+  .prose td:not(:first-child), .prose th:not(:first-child) { white-space: nowrap; }
+  /* status bar: branch and theme on the first line, the links spread over the second, each with a larger touch area */
+  .status .wrap { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 0 8px; padding-block: 4px; }
+  .status .grow { grid-column: 1 / 5; grid-row: 1; margin-right: 0; }
+  .status #theme { grid-column: 5 / 7; grid-row: 1; justify-self: end; }
+  .status a, .status button { padding: 8px 0; }
+}
+@media (max-width: 359px) {
+  /* very narrow phones: the nav wraps below the name; the name gets some air, the nav text lines up with the gutter */
+  .brand { display: inline-block; padding-top: 12px; }
+  header nav { margin-left: -5px; }
+}
